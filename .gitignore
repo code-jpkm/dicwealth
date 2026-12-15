@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+*.log
+.DS_Store
+
+# data: the file store, test copies, and the firm's original workbooks (real client data - never commit)
+.data
+.data-*
+seed-data/*.xlsx
+seed-data/software.json
+
+# practice feed files: real client names with made-up amounts
+samples/

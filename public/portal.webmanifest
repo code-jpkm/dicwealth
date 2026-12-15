@@ -1,0 +1,17 @@
+{
+  "id": "/portal",
+  "name": "My wealth",
+  "short_name": "My wealth",
+  "description": "Your family's investments, goals and requests with the firm.",
+  "start_url": "/portal?source=app",
+  "scope": "/portal",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef1f8",
+  "theme_color": "#2F5BEA",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "/icons/client-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/client-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

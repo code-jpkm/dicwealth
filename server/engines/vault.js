@@ -1,0 +1,35 @@
+// Credential and OTP desk. Passwords are encrypted with AES-256-GCM and never shown to staff:
+// an authorised person copies a login into the portal without seeing it, and sign-in OTPs that reach
+// firm-owned SIMs and mailboxes are relayed to the person who asked. Payment and transaction codes are never relayed.
+import crypto from 'node:crypto';
+import { col } from '../db.js';
+import { notify } from './comms.js';
+import { now, today, addDays } from '../../shared/util.js';
+
+const key = () => crypto.scryptSync(process.env.ENCRYPTION_KEY || process.env.JWT_SECRET || 'dev-key', 'wealth-suite-vault', 32);
+export function seal(plain) { if (plain == null || plain === '') return ''; const iv = crypto.randomBytes(12); const c = crypto.createCipheriv('aes-256-gcm', key(), iv); const enc = Buffer.concat([c.update(String(plain), 'utf8'), c.final()]); return `v1.${iv.toString('base64')}.${c.getAuthTag().toString('base64')}.${enc.toString('base64')}`; }
+export function unseal(s) { if (!s || !String(s).startsWith('v1.')) return ''; const [, iv, tag, enc] = String(s).split('.'); const d = crypto.createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'base64')); d.setAuthTag(Buffer.from(tag, 'base64')); return Buffer.concat([d.update(Buffer.from(enc, 'base64')), d.final()]).toString('utf8'); }
+// Time-based codes (RFC 6238) for portals that use an authenticator.
+export function totp(secretB32, at = Date.now()) { const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = ''; for (const ch of String(secretB32).toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += abc.indexOf(ch).toString(2).padStart(5, '0'); const bytes = Buffer.from((bits.match(/.{8}/g) || []).map((b) => parseInt(b, 2))); const ctr = Buffer.alloc(8); ctr.writeBigUInt64BE(BigInt(Math.floor(at / 30000))); const h = crypto.createHmac('sha1', bytes).update(ctr).digest(); const o = h[h.length - 1] & 15; return String(((h.readUInt32BE(o) & 0x7fffffff) % 1e6)).padStart(6, '0'); }
+export const allowedFor = (user, v) => allowed(user, v);
+const allowed = async (user, v) => { if (user.role === 'admin') return true; if ((v.roles || []).includes(user.role)) return true; const g = await col('vault_grants').findOne({ portal: v.portal, code: user.code, until: { $gte: now() } }); return !!g; };
+const logUse = (portal, user, action) => col('vault_log').insert({ portal, userName: user.name, userCode: user.code, action, at: now() });
+// Sign in without seeing: the password goes to the clipboard of an authorised user and is never displayed.
+export async function useLogin(id, user, what = 'secret') { const v = await col('vault').get(id); if (!v) throw new Error('Login not found'); if (!(await allowed(user, v))) { await logUse(v.portal, user, 'Denied'); throw new Error('You are not authorised for this portal. Ask through a help slip.'); } await logUse(v.portal, user, 'Filled'); if (what === 'totp') return { code: v.totp ? totp(unseal(v.totp)) : '', validSec: 30 - Math.floor((Date.now() / 1000) % 30) }; return { url: v.url || '', username: v.username || '', copy: unseal(v.secret) }; }
+export async function grant(portal, code, hours, by) { await col('vault_grants').insert({ portal, code, until: new Date(Date.now() + hours * 36e5).toISOString(), by: by?.name || 'Rule' }); await notify(code, { title: `Access to ${portal} for ${hours} hours`, body: 'Open Admin > Credential vault to sign in. The access ends by itself.', link: '/admin/vault' }); }
+// A person asks for the OTP of a portal they are signing in to.
+export async function requestOtp(portal, user) { const v = await col('vault').findOne({ portal }); if (!v || !v.otpRelay) throw new Error('OTP relay is not allowed for this portal'); if (!(await allowed(user, v))) { await logUse(portal, user, 'Denied'); throw new Error('You are not authorised for this portal'); } await logUse(portal, user, 'Request'); return col('otps').insert({ portal, forUser: user.code, forName: user.name, status: 'Waiting', requestedAt: now(), receivedAt: '', via: '' }); }
+const MONEY = /\b(txn|transaction|debit|debited|credit(ed)?|payment|pay|purchase|transfer|upi|beneficiary|redeem|redemption|withdraw|order|imps|neft|rtgs|mandate|autopay|inr|rs\.?)\b/i;
+// The SMS forwarder on the firm-owned phone (or the mailbox reader) posts the raw message here.
+export async function relayOtp({ text, sender, via = 'SMS' }) {
+  const code = (String(text).match(/\b(\d{4,8})\b/) || [])[1]; if (!code) return { status: 'Ignored', why: 'No code in the message' };
+  if (MONEY.test(text) && !/\b(login|log in|sign[- ]?in|verification|verify)\b/i.test(text)) { await col('otps').insert({ portal: sender || 'Unknown', status: 'Refused', receivedAt: now(), via, note: 'Looks like a payment or transaction code: never relayed' }); return { status: 'Refused', why: 'Payment or transaction codes are never relayed' }; }
+  const vaults = await col('vault').find({ otpRelay: true }); const hay = `${sender || ''} ${text}`.toLowerCase(); const v = vaults.find((x) => (x.otpSender && hay.includes(String(x.otpSender).toLowerCase())) || hay.includes(String(x.portal).toLowerCase().split(' ')[0]));
+  const waiting = await col('otps').find({ status: 'Waiting', requestedAt: { $gte: new Date(Date.now() - 10 * 60000).toISOString() } }, { sort: '-requestedAt' }); const req = v ? waiting.find((w) => w.portal === v.portal) : waiting.length === 1 ? waiting[0] : null;
+  if (!req) { await col('otps').insert({ portal: v?.portal || sender || 'Unknown', code: seal(code), status: 'Expired', receivedAt: now(), via, note: 'Nobody had asked for it' }); return { status: 'Held', why: 'No authorised request is waiting' }; }
+  await col('otps').update(req._id, { code: seal(code), status: 'Relayed', receivedAt: now(), via }); await col('vault_log').insert({ portal: req.portal, userName: req.forName, userCode: req.forUser, action: 'OTP relayed', at: now() });
+  await notify(req.forUser, { kind: 'otp', title: `OTP for ${req.portal}: ${code}`, body: 'Valid for a few minutes. This card is visible only to you and every relay is logged.', expires: new Date(Date.now() + 5 * 60000).toISOString() }); return { status: 'Relayed', to: req.forUser };
+}
+export async function rotationSweep() { let n = 0; const t = today(); for (const v of await col('vault').find({})) if (v.rotateOn && v.rotateOn <= t && v.remindedOn !== t.slice(0, 7)) { await col('vault').update(v._id, { remindedOn: t.slice(0, 7) }); await notify('admin', { kind: 'nudge', title: `Change the ${v.portal} password`, body: `Rotation was due on ${v.rotateOn}.`, link: '/admin/vault' }); n++; } return n; }
+export async function usageReview(month = today().slice(0, 7)) { const rows = await col('vault_log').find({ at: { $gte: `${month}-01`, $lte: `${month}-31T99` } }); const by = {}; for (const r of rows) { const k = `${r.portal}|${r.userName}`; by[k] = by[k] || { portal: r.portal, userName: r.userName, filled: 0, otps: 0, denied: 0 }; if (r.action === 'Filled') by[k].filled++; if (r.action === 'OTP relayed') by[k].otps++; if (r.action === 'Denied') by[k].denied++; } return Object.values(by); }
+export { addDays };

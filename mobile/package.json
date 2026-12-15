@@ -1,0 +1,30 @@
+{
+  "name": "dic-wealth-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The DIC Wealth staff app for Android: the same web app inside a native shell that records the field route with the screen off and reports fake-location apps.",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "url": "node scripts/set-url.js",
+    "check": "node scripts/check.js",
+    "build:apk": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile preview",
+    "build:release": "EAS_NO_VCS=1 npx eas-cli@latest build -p android --profile production"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.2",
+    "expo-battery": "~58.0.4",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-location": "~58.0.24",
+    "expo-status-bar": "~58.0.6",
+    "expo-task-manager": "~58.0.15",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-webview": "14.0.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

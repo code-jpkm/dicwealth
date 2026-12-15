@@ -1,0 +1,35 @@
+# One web service runs everything: the app, the API and the scheduler.
+# ENCRYPTION_KEY and JWT_SECRET must be the SAME values as in the .env the database was set up with:
+# parts of the data in MongoDB are encrypted with that key, and a new key could not read them.
+services:
+  - type: web
+    name: dic-wealth
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/auth/me
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Kolkata
+      - key: SCHEDULER
+        value: "on"
+      - key: MONGODB_URI
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@dicwealth.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: HOOK_KEY
+        generateValue: true

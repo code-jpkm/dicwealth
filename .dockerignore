@@ -1,0 +1,11 @@
+node_modules
+.next
+.data
+.data-*
+.env
+seed-data/*.xlsx
+seed-data/software.json
+samples
+*.log
+mobile
+extension

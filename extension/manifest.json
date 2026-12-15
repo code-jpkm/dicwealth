@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "DIC Wealth sign-in helper",
+  "version": "1.0.0",
+  "description": "Signs in to the firm's vendor portals from the credential vault without showing the password, brings the relayed OTP, and fetches report files into the platform.",
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "DIC Wealth sign-in helper", "default_popup": "popup.html" },
+  "icons": { "128": "icon-128.png" }
+}
