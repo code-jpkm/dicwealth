@@ -46,20 +46,23 @@ export async function loadUser(req) {
   if (!u || u.active === false || (p.tv || 0) !== (u.tokenVersion || 0)) return null; // remote sign-out bumps tokenVersion
   let emp = null;
   if (u.employeeId) emp = await col('employees').get(u.employeeId);
-  const user = { _id: u._id, email: u.email, name: emp?.name || u.name, role: u.role, code: emp?.code || (u.role === 'admin' ? 'admin' : ''), employeeId: u.employeeId || null, job: emp?.job || '', lang: u.lang || 'en', theme: u.theme || 'light' };
-  if (u.role === 'head' && emp) { const kids = {}; for (const e of await col('employees').find({})) if (e.reportsTo) (kids[e.reportsTo] = kids[e.reportsTo] || []).push(e.code); const team = []; const seen = new Set(); const q = [emp.code]; while (q.length) { const c = q.shift(); if (seen.has(c)) continue; seen.add(c); team.push(c); for (const k of kids[c] || []) q.push(k); } user.team = team; } // the whole team under the head, every level
+  const user = { _id: u._id, email: u.email, loginId: u.email, name: emp?.name || u.name, role: u.role, code: emp?.code || (u.role === 'admin' ? 'admin' : ''), employeeId: u.employeeId || null, job: emp?.job || '', lang: u.lang || 'en', theme: u.theme || 'light', mustChange: !!u.mustChange };
+  // a director: the team head's screens and rights, over the whole firm (set by the admin on the login, never by HR on the record)
+  if (u.role === 'head' && u.firmWide) { user.scope = 'all'; user.firmWide = true; user.team = (await col('employees').find({}, { fields: { code: 1 } })).map((e) => e.code); }
+  else if (u.role === 'head' && emp) { const kids = {}; for (const e of await col('employees').find({})) if (e.reportsTo) (kids[e.reportsTo] = kids[e.reportsTo] || []).push(e.code); const team = []; const seen = new Set(); const q = [emp.code]; while (q.length) { const c = q.shift(); if (seen.has(c)) continue; seen.add(c); team.push(c); for (const k of kids[c] || []) q.push(k); } user.team = team; } // the whole team under the head, every level
   if (u.role === 'associate' && emp) user.team = [emp.code, ...(await col('employees').find({ parentCode: emp.code })).map((e) => e.code)];
   return user;
 }
+// A login made with a temporary password can do one thing until its owner chooses a password: choose it (/auth/password).
 export function auth(req, res, next) {
-  loadUser(req).then((u) => { if (!u) return res.status(401).json({ error: 'Please sign in' }); req.user = u; next(); }).catch(next);
+  loadUser(req).then((u) => { if (!u) return res.status(401).json({ error: 'Please sign in' }); if (u.mustChange) return res.status(403).json({ error: 'Choose your own password first', code: 'SET_PASSWORD' }); req.user = u; next(); }).catch(next);
 }
 export const need = (...roles) => (req, res, next) => (req.user && (req.user.role === 'admin' || roles.includes(req.user.role)) ? next() : res.status(403).json({ error: 'Not allowed for your role' }));
 
 // Row filter for an entity given the user's scope. ent.scope = field holding the owner code (or list of fields).
 export function scopeFilter(user, ent) {
   if (!ent?.scope) return {};
-  const sc = ROLES[user.role]?.scope || 'own';
+  const sc = user.scope || ROLES[user.role]?.scope || 'own';
   if (sc === 'all') return {};
   const codes = sc === 'team' || user.team ? (user.team || [user.code]) : [user.code];
   const fields = Array.isArray(ent.scope) ? ent.scope : [ent.scope];
@@ -75,7 +78,13 @@ export async function loadClient(req) {
   const c = parseCookies(req);
   const p = c.ws_client ? await readToken(c.ws_client) : null;
   if (!p?.cid) return null;
-  return col('clients').get(p.cid);
+  const client = await col('clients').get(p.cid); if (!client) return null;
+  if (p.lid) { // signed in with a login ID and password: the login must still be on, and not renewed since
+    const l = await col('client_logins').findOne({ loginId: p.lid });
+    if (!l || l.active === false || l.clientId !== client._id || (Number(p.tv) || 0) !== (Number(l.tokenVersion) || 0)) return null;
+    Object.defineProperty(client, '_login', { value: l, enumerable: false });
+  }
+  return client;
 }
 // Throttle by caller: too many tries from one address in a window get a polite refusal (kept in memory; one process).
 const hits = new Map();

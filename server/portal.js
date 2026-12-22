@@ -3,7 +3,8 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { col, getSetting } from './db.js';
-import { signToken, setCookie, loadClient, rate } from './auth.js';
+import { signToken, setCookie, loadClient, rate, limited, strikes, clearHits, checkPassword, hashPassword } from './auth.js';
+import { passwordProblem } from './engines/logins.js';
 import { getRules } from './engines/incentive.js';
 import { send, openTicket, setConsent, consentOf, notify, channelMode } from './engines/comms.js';
 import { assistant, readStatement } from './engines/ai.js';
@@ -21,24 +22,50 @@ const find = async (id) => { const m = normMobile(id); const p = normPan(id); if
 portal.post('/otp', rate('potp', 20, 36e5), wrap(async (req, res) => {
   const c = await find(req.body.id); if (!c) return res.status(404).json({ error: 'We could not find this mobile number or PAN on our records. Please contact your relationship manager.' });
   const key = `potp:${c._id}`; const prev = await col('settings').findOne({ key }); const tries = (prev?.value?.sent || []).filter((t) => t > Date.now() - 36e5); if (tries.length >= 5) return res.status(429).json({ error: 'Too many codes asked for. Try again in an hour.' });
+  // Showing the code on the screen (when no message channel is set up) lets anyone who knows a client's mobile number in,
+  // so a live server never does it: there, clients without a working channel sign in with their login ID and password.
+  const demo = process.env.PORTAL_DEMO_OTP === 'on' || (process.env.NODE_ENV !== 'production' && process.env.PORTAL_DEMO_OTP !== 'off');
+  if (!demo && channelMode(c.mobile ? 'WhatsApp' : 'Email') !== 'live') return res.status(400).json({ error: 'Codes cannot be sent yet. Please sign in with the login ID and password your relationship manager gave you.' });
   const otp = String(crypto.randomInt(100000, 999999)); await col('settings').upsert({ key }, { value: { h: hash(otp), exp: Date.now() + 10 * 60000, sent: [...tries, Date.now()], bad: 0 } });
   const m = await send({ client: c, template: 'otp', vars: { otp }, channel: c.mobile ? 'WhatsApp' : 'Email', system: true });
-  res.json({ ok: true, to: c.mobile ? maskMobile(c.mobile) : maskEmail(c.email), ...(m.status === 'Demo' || m.status === 'Failed' ? { demoOtp: otp, note: 'Message keys are not set on this server, so the code is shown here instead of being sent.' } : {}) });
+  if ((m.status === 'Demo' || m.status === 'Failed') && !demo) return res.status(400).json({ error: 'The code could not be sent. Please sign in with your login ID and password, or try again later.' });
+  res.json({ ok: true, to: c.mobile ? maskMobile(c.mobile) : maskEmail(c.email), ...(m.status === 'Demo' || m.status === 'Failed' ? { demoOtp: otp, note: 'Message keys are not set on this server, so the code is shown here instead of being sent. This happens only on a trial server.' } : {}) });
 }));
 portal.post('/verify', rate('pverify', 40, 36e5), wrap(async (req, res) => {
   const c = await find(req.body.id); const s = c && (await col('settings').findOne({ key: `potp:${c._id}` })); const v = s?.value;
   if (!v || v.exp < Date.now() || v.bad >= 5) return res.status(401).json({ error: 'The code has expired. Ask for a new one.' });
   if (v.h !== hash(req.body.otp)) { await col('settings').update(s._id, { value: { ...v, bad: v.bad + 1 } }); return res.status(401).json({ error: 'That code is not right' }); }
-  await col('settings').remove(s._id); const ua = String(req.headers['user-agent'] || '').slice(0, 160); const key = hash(`${c._id}|${ua}`).slice(0, 16);
-  if (!(await col('devices').findOne({ key }))) { const known = await col('devices').count({ clientId: c._id }); await col('devices').insert({ key, clientId: c._id, userName: c.name, ua, status: 'Registered', firstSeen: now(), lastSeen: now() }); if (known) await send({ client: c, body: `A new device signed in to your ${(await getSetting('brand'))?.name || ''} account just now. If this was not you, reply HELP at once.`, category: 'service', system: true }); } else await col('devices').updateMany({ key }, { lastSeen: now() });
-  setCookie(res, 'ws_client', await signToken({ cid: c._id }, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); res.json({ ok: true });
+  await col('settings').remove(s._id); return admitClient(c, req, res, { cid: c._id });
+}));
+// a sign-in is noted against the device; a new device on a known client is told to the client
+async function admitClient(c, req, res, token, extra = {}) {
+  const ua = String(req.headers['user-agent'] || '').slice(0, 160); const key = hash(`${c._id}|${ua}`).slice(0, 16);
+  if (!(await col('devices').findOne({ key }))) { const known = await col('devices').count({ clientId: c._id }); await col('devices').insert({ key, clientId: c._id, userName: c.name, ua, status: 'Registered', firstSeen: now(), lastSeen: now() }); if (known) await send({ client: c, body: `A new device signed in to your ${(await getSetting('brand'))?.name || ''} account just now. If this was not you, reply HELP at once.`, category: 'service', system: true }).catch(() => {}); } else await col('devices').updateMany({ key }, { lastSeen: now() });
+  setCookie(res, 'ws_client', await signToken(token, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); return res.json({ ok: true, ...extra });
+}
+// Login ID and password, made by the firm (Clients > Client app logins, or the client's record) and sent to the client.
+portal.post('/login', rate('plogin', 60, 15 * 60000), wrap(async (req, res) => {
+  const id = String(req.body.id || '').trim().toUpperCase().replace(/\s+/g, ''); const lk = `plogin:${req.ip}:${id}`;
+  if (strikes(lk, 15 * 60000) >= 8) return res.status(429).json({ error: 'Too many wrong tries. Please wait 15 minutes, or ask your relationship manager for a new password.' });
+  const l = id ? await col('client_logins').findOne({ loginId: id }) : null; const c = l && l.active !== false ? await col('clients').get(l.clientId) : null;
+  if (!c || !checkPassword(String(req.body.password || ''), l.passHash)) { limited(lk, 8, 15 * 60000); await col('audit').insert({ at: now(), userId: '', userName: `client ${id}`, action: 'client login failed', entity: 'client_logins', refId: l?._id || '', detail: req.ip || '' }); return res.status(401).json({ error: 'Login ID or password is not right' }); }
+  clearHits(lk); await col('client_logins').update(l._id, { lastLogin: now() });
+  return admitClient(c, req, res, { cid: c._id, lid: l.loginId, tv: Number(l.tokenVersion) || 0 }, { setPassword: !!l.mustChange });
 }));
 portal.post('/passkey/challenge', rate('pk', 60, 15 * 60000), wrap(async (req, res) => res.json(await pkChallenge(req, 'get'))));
 portal.post('/passkey/login', rate('pk', 60, 15 * 60000), wrap(async (req, res) => { let pk; try { pk = await pkVerify(req, req.body || {}, 'client'); } catch (e) { return res.status(401).json({ error: e.message }); } const c = await col('clients').get(pk.ownerId); if (!c) return res.status(401).json({ error: 'This account is not active' }); setCookie(res, 'ws_client', await signToken({ cid: c._id }, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); res.json({ ok: true }); }));
 portal.post('/logout', (req, res) => { setCookie(res, 'ws_client', ''); res.json({ ok: true }); });
 portal.post('/join', rate('lead', 30, 36e5), wrap(async (req, res) => { const b = req.body || {}; if (!normMobile(b.mobile)) return res.status(400).json({ error: 'Please give a 10-digit mobile number' }); const r = await captureLead({ name: b.name, mobile: b.mobile, email: b.email, interest: b.interest, source: b.ref === 'walkin' ? 'Walk-in' : b.ref ? 'Referral link' : 'Website', ref: b.ref === 'walkin' ? '' : b.ref, lang: b.lang }); res.json({ ok: true, again: !!r.duplicate }); }));
 
-portal.use(wrap(async (req, res, next) => { const c = await loadClient(req); if (!c) return res.status(401).json({ error: 'Please sign in' }); req.me = c; const fam = c.householdId ? await col('clients').find({ householdId: c.householdId }, { sort: '-aumTotal' }) : [c]; const hh = c.householdId ? await col('households').get(c.householdId) : null; const head = !hh || hh.headId === c._id || c.profile?.familyAccess === 'all'; req.family = head ? fam : fam.filter((m) => m._id === c._id || m.profile?.guardianId === c._id); req.isHead = head && fam.length > 1; const v = req.query.as || req.body?.as; req.view = v && req.family.some((m) => m._id === v) ? req.family.find((m) => m._id === v) : c; next(); }));
+// the one thing a client can do with the temporary password: choose their own
+portal.post('/password', rate('ppw', 30, 15 * 60000), wrap(async (req, res) => {
+  const c = await loadClient(req); const l = c?._login; if (!c) return res.status(401).json({ error: 'Please sign in' }); if (!l) return res.status(400).json({ error: 'You signed in with a one-time code: ask your relationship manager for a login ID first' });
+  if (!l.mustChange && !checkPassword(String(req.body.current || ''), l.passHash)) return res.status(400).json({ error: 'Current password is not right' });
+  const pw = String(req.body.password || ''); const bad = passwordProblem(pw, [l.loginId, c.mobile, ...String(c.name || '').split(' ')]); if (bad) return res.status(400).json({ error: bad });
+  if (checkPassword(pw, l.passHash)) return res.status(400).json({ error: 'Choose a new password, not the one you were given' });
+  await col('client_logins').update(l._id, { passHash: hashPassword(pw), mustChange: false, passwordSetAt: now() }); res.json({ ok: true, msg: 'Your password is set' });
+}));
+portal.use(wrap(async (req, res, next) => { const c = await loadClient(req); if (!c) return res.status(401).json({ error: 'Please sign in' }); if (c._login?.mustChange) return res.status(403).json({ error: 'Choose your own password first', code: 'SET_PASSWORD' }); req.me = c; const fam = c.householdId ? await col('clients').find({ householdId: c.householdId }, { sort: '-aumTotal' }) : [c]; const hh = c.householdId ? await col('households').get(c.householdId) : null; const head = !hh || hh.headId === c._id || c.profile?.familyAccess === 'all'; req.family = head ? fam : fam.filter((m) => m._id === c._id || m.profile?.guardianId === c._id); req.isHead = head && fam.length > 1; const v = req.query.as || req.body?.as; req.view = v && req.family.some((m) => m._id === v) ? req.family.find((m) => m._id === v) : c; next(); }));
 
 portal.post('/passkey/options', wrap(async (req, res) => res.json({ ...(await pkChallenge(req, 'create', req.me._id)), rpName: (await getSetting('brand'))?.name || 'Wealth', user: { id: Buffer.from(req.me._id).toString('base64url'), name: maskMobile(req.me.mobile) || req.me.name, displayName: req.me.name } })));
 portal.get('/push/key', wrap(async (_req, res) => { const { vapid } = await import('./engines/push.js'); res.json({ key: (await vapid()).publicKey }); }));
@@ -69,7 +96,7 @@ portal.get('/home', wrap(async (req, res) => {
     family: req.family.map((m) => ({ _id: m._id, name: m.name, aumTotal: m.aumTotal })), isHead: req.isHead, familyView: ids.length > 1,
     totals: { total, mf: sum(list, (m) => m.aumMf), equity: sum(list, (m) => num(m.aumEquity) + num(m.aumDistribution)), other: sum(other, (o) => o.value || o.amount), sip: sum(list, (m) => m.sipMonthly), sipCount: sum(list, (m) => m.sipCount), invested: sum(list, (m) => m.investedMf), change: was ? total - was : null },
     accounts: accounts.map((a) => ({ book: { MO: 'Motilal Oswal', BAH: 'Bahubali', MF: 'Mutual funds' }[a.book], code: a.code, value: num(a.aum) + num(a.distributionAum), sip: a.sipMonthly, lastTrade: a.lastTrade })), holdings: holdings.filter((h) => h.source !== 'Statement'), heldAway: holdings.filter((h) => h.source === 'Statement'), other, sips, calendar: cal, goals, orders, proposals, tickets: tickets.map((t) => ({ _id: t._id, no: t.no, subject: t.subject, status: t.status, waitingOn: t.waitingOn, at: t.createdAt, history: (t.history || []).slice(-3) })), docs, inbox: inbox.map((m) => ({ at: m.at, body: m.body, channel: m.channel })), incidents: incidents.map((i) => ({ title: i.title, update: i.update })), shelf: shelf.map((p) => ({ _id: p._id, name: p.name, issuer: p.issuer, kind: p.subcategory || p.assetClass, grade: p.grade, horizon: p.horizon, minTicket: p.minTicket, what: p.notes || p.facts?.what || '' })), lessons: lessons.map((l) => ({ _id: l._id, title: l.title, body: l.body, script: l.script })), rm: rm ? { name: rm.name } : null, readiness: await readiness(c, docs, goals), referral: { link: `${process.env.APP_URL || ''}/join/${c.refCode || `R${c._id.slice(-6)}`}`, list: refs.map((r) => ({ name: r.referredName, status: r.status })) },
-    cashflow: cf, balanceWarning: cf?.balance != null && dueSoon > num(cf.balance) ? `SIP debits of Rs ${dueSoon.toLocaleString('en-IN')} are due this week and your balance on record is Rs ${num(cf.balance).toLocaleString('en-IN')}.` : '', bank: await bankView(me._id), passkeys: (await pkList('client', me._id)).length, market: R.goals, questions: RISK_QUESTIONS, live: { whatsapp: channelMode('WhatsApp') === 'live' } });
+    cashflow: cf, balanceWarning: cf?.balance != null && dueSoon > num(cf.balance) ? `SIP debits of Rs ${dueSoon.toLocaleString('en-IN')} are due this week and your balance on record is Rs ${num(cf.balance).toLocaleString('en-IN')}.` : '', bank: await bankView(me._id), passkeys: (await pkList('client', me._id)).length, login: me._login ? { id: me._login.loginId } : null, market: R.goals, questions: RISK_QUESTIONS, live: { whatsapp: channelMode('WhatsApp') === 'live' } });
 }));
 // The client's own bank link (Account Aggregator): offered only when the firm has a partner set up.
 async function bankView(clientId) { const { aaReady } = await import('./engines/aa.js'); const k = await col('aa_consents').findOne({ clientId, status: { $in: ['PENDING', 'ACTIVE'] } }, { sort: '-askedAt' }); return { ready: aaReady(), status: k?.status || '', accounts: (k?.accounts || []).filter((a) => a.balance != null).map((a) => ({ name: `${a.fip} ${a.masked}`.trim(), balance: a.balance })), lastFetch: k?.lastFetch || '' }; }

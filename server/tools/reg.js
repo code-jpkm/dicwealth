@@ -6,7 +6,7 @@ export const tool = (key, fn) => { TOOLS[key] = fn; };
 export const dash = (m, fn) => { DASH[m] = fn; };
 export const act = (name, fn, roles) => { ACTIONS[name] = roles ? async (ctx, a) => { if (ctx.user.role !== 'admin' && !roles.includes(ctx.user.role)) throw Object.assign(new Error('Your role cannot do this'), { status: 403 }); return fn(ctx, a); } : fn; };
 // row scope for the signed-in person
-export const codesOf = (u) => (ROLES[u.role]?.scope === 'all' ? null : (u.team || [u.code]));
+export const codesOf = (u) => ((u.scope || ROLES[u.role]?.scope) === 'all' ? null : (u.team || [u.code]));
 export const own = (u, field = 'owners') => { const c = codesOf(u); return c ? { [field]: { $in: c } } : {}; };
 export const isAll = (u) => !codesOf(u);
 export const W = {

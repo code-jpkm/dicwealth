@@ -51,6 +51,9 @@ try {
   ok('employee: give a login', (await act('hr.login', { _id: eid, email: 'zz99@example.com', password: 'secret12', role: 'advisor' })).status === 200);
   ok('second admin cannot be made', (await act('hr.login', { _id: eid, email: 'zz99@example.com', password: 'secret12', role: 'admin' })).status === 400);
   ok('employee signs in', (await post('/auth/login', { email: 'zz99@example.com', password: 'secret12' }, 'emp')).status === 200);
+  ok('a new login waits for its own password', (await get('/e/clients?limit=1', 'emp')).status === 403 && (await post('/auth/password', { password: 'short' }, 'emp')).status === 400);
+  ok('employee chooses a password', (await post('/auth/password', { password: 'Bright-Morning-71' }, 'emp')).status === 200);
+  ok('the employee ID works as the login ID', (await post('/auth/login', { email: 'ZZ99', password: 'Bright-Morning-71' }, 'emp2')).status === 200);
   const empMe = (await get('/auth/me', 'emp')).data; ok('advisor does not see Security, Finance or Settings', !empMe.modules.security && !empMe.modules.finance && !empMe.modules.settings);
   ok('advisor cannot see salaries', !empMe.ent.employees.fields.some((f) => f.k === 'salary'));
   const allC = (await get('/e/clients?limit=1')).data; const top = allC.rows[0]; ok('clients list for admin', allC.total > 10000, allC.total);

@@ -30,7 +30,7 @@ async function moveOne(user, code, to) {
   const all = (await col('employees').find({})).filter(active); const by = Object.fromEntries(all.map((e) => [e.code, e]));
   const e = by[code]; if (!e) throw new Error('No such person'); if (to && !by[to]) throw new Error('No such manager'); if (to === code) throw new Error('Nobody reports to themselves');
   for (let c = to, n = 0; c && n < 60; c = by[c]?.reportsTo, n++) if (c === code) throw new Error(`${by[to].name} is in ${e.name}'s own team, so that would make a loop.`);
-  if (user.role === 'head') { const team = new Set(codesOf(user) || []); if (!team.has(code) || (to && !team.has(to))) throw new Error('Team heads can only rearrange their own team'); }
+  if (user.role === 'head' && !isAll(user)) { const team = new Set(codesOf(user) || []); if (!team.has(code) || (to && !team.has(to))) throw new Error('Team heads can only rearrange their own team'); }
   const was = e.reportsTo || ''; await col('employees').update(e._id, { reportsTo: to || '' });
   await audit(user, 'team.move', 'employees', e._id, `${e.name} (${code}): reports to ${was ? `${by[was]?.name || was}` : 'nobody'} -> ${to ? by[to].name : 'nobody'}`);
   return { name: e.name, to: to ? by[to].name : '' };

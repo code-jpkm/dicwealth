@@ -3,6 +3,9 @@
 import { col } from '../db.js';
 import { normName, uniq, today, daysBetween } from '../../shared/util.js';
 
+// the fields of `doc` that differ from `ex` (null when nothing changed): a load that changes nothing writes nothing
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const changedOf = (ex, doc) => { const p = {}; for (const [k, v] of Object.entries(doc)) if (!same(ex[k], v)) p[k] = v; return Object.keys(p).length ? p : null; };
 class UF { constructor() { this.p = new Map(); } find(x) { let r = x; while (this.p.has(r) && this.p.get(r) !== r) r = this.p.get(r); let c = x; while (this.p.has(c) && this.p.get(c) !== r) { const n = this.p.get(c); this.p.set(c, r); c = n; } if (!this.p.has(x)) this.p.set(x, r); return r; } union(a, b) { const ra = this.find(a), rb = this.find(b); if (ra !== rb) this.p.set(ra, rb); } }
 const BOOK_RANK = { MF: 3, MO: 2, BAH: 1 };
 const best = (accs, f) => { let v = ''; let rank = -1; for (const a of accs) { const x = f(a); if (x && BOOK_RANK[a.book] > rank) { v = x; rank = BOOK_RANK[a.book]; } } return v; };
@@ -51,7 +54,7 @@ export async function resolveIdentities() {
     const counts = {}; for (const a of g) if (a.clientId && byId.has(a.clientId) && !used.has(a.clientId)) counts[a.clientId] = (counts[a.clientId] || 0) + 1;
     let ex = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0]; ex = ex ? byId.get(ex) : (byKey.get(key) && !used.has(byKey.get(key)._id) ? byKey.get(key) : null);
     let id;
-    if (ex) { id = ex._id; sets.push([id, doc]); } else { id = `c_${inserts.length.toString(36)}${Math.random().toString(36).slice(2, 9)}`; inserts.push({ _id: id, ...doc, lang: 'en', tier: 'Bronze', consent: {}, profile: {} }); }
+    if (ex) { id = ex._id; const patch = changedOf(ex, doc); if (patch) sets.push([id, patch]); } else { id = `c_${inserts.length.toString(36)}${Math.random().toString(36).slice(2, 9)}`; inserts.push({ _id: id, ...doc, lang: 'en', tier: 'Bronze', consent: {}, profile: {} }); }
     used.add(id);
     for (const a of g) if (a.clientId !== id) accSets.push([a._id, { clientId: id }]);
   }
@@ -94,14 +97,17 @@ export async function buildHouseholds() {
   const famCount = new Map(); for (const a of accounts) if (a.familyCode && a.book !== 'MF') { const k = `${a.book}:${a.familyCode}`; famCount.set(k, (famCount.get(k) || 0) + 1); }
   for (const a of accounts) if (a.familyCode && a.clientId && a.book !== 'MF' && famCount.get(`${a.book}:${a.familyCode}`) > 1 && famCount.get(`${a.book}:${a.familyCode}`) <= 25) link(`f:${a.book}:${a.familyCode}`, a.clientId);
   const groups = new Map(); for (const c of clients) { const r = uf.find(c._id); (groups.get(r) || groups.set(r, []).get(r)).push(c); }
-  await col('households').removeMany({}); const hh = []; const sets = [];
+  const hh = []; const sets = [];
   for (const g of groups.values()) {
     if (g.length < 2) { if (g[0].householdId) sets.push([g[0]._id, { householdId: '' }]); continue; }
     const head = [...g].sort((x, y) => (y.aumTotal || 0) - (x.aumTotal || 0))[0]; const id = `h_${head._id.slice(2)}`;
     hh.push({ _id: id, name: `${head.name} family`, headName: head.name, headId: head._id, members: g.length, aumTotal: g.reduce((s, c) => s + (c.aumTotal || 0), 0), advisorId: head.advisorId, familyCode: head.familyCode || '' });
     for (const c of g) if (c.householdId !== id) sets.push([c._id, { householdId: id }]);
   }
-  await col('households').insertMany(hh); await col('clients').bulkSet(sets);
+  const had = new Map((await col('households').find({})).map((h) => [h._id, h])); const keep = new Set(hh.map((h) => h._id)); const fresh = []; const hhSets = [];
+  for (const h of hh) { const ex = had.get(h._id); if (!ex) fresh.push(h); else { const p = changedOf(ex, h); if (p) hhSets.push([h._id, p]); } }
+  for (const id of had.keys()) if (!keep.has(id)) await col('households').remove(id);
+  await col('households').insertMany(fresh); await col('households').bulkSet(hhSets); await col('clients').bulkSet(sets);
   return { households: hh.length, inHouseholds: hh.reduce((s, h) => s + h.members, 0) };
 }
 
@@ -117,7 +123,8 @@ export async function linkByCode() {
   }
   // last contact from the interaction history
   const last = new Map(); for (const nt of await col('notes').find({})) if (nt.clientId && nt.at && (!last.has(nt.clientId) || last.get(nt.clientId) < nt.at)) last.set(nt.clientId, nt.at);
-  await col('clients').bulkSet([...last].map(([id, at]) => [id, { lastContact: at.slice(0, 10) }]));
+  const lc = new Map((await col('clients').find({}, { fields: { lastContact: 1 } })).map((c) => [c._id, c.lastContact || '']));
+  await col('clients').bulkSet([...last].filter(([id, at]) => lc.has(id) && lc.get(id) !== at.slice(0, 10)).map(([id, at]) => [id, { lastContact: at.slice(0, 10) }]));
   return n;
 }
 export async function mergeClients(keepId, dropId, user) {

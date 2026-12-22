@@ -5,6 +5,7 @@ node_modules
 .env
 seed-data/*.xlsx
 seed-data/software.json
+seed-data/previous
 samples
 *.log
 mobile

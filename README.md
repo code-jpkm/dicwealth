@@ -48,13 +48,31 @@ The roster's token and link columns are never stored.
 
 `seed-data/` holds real client data. It is in `.gitignore`. Keep it out of any public place.
 
+## A newer download of the Google Sheet
+
+The team still fills the CRM Google Sheet. To bring what is new into the platform, download the sheet as Excel and run:
+
+```bash
+npm run sync:sheet -- "/path/to/appscript CRM.xlsx"           # shows what would change; writes nothing
+npm run sync:sheet -- "/path/to/appscript CRM.xlsx" --apply   # loads it
+```
+
+(Data > Uploader does the same in the app.) Nothing is added twice: every row is found again by its key (client code,
+sale id, lead id, note entry id, campaign and client, person and day). New rows are added; rows already here take what
+changed in the sheet since the last load (a campaign outcome, a task marked done, a late check-out, an approval); a
+field changed in the app since then keeps the app's value and is listed as a conflict. People are matched again only
+when a client account changed. `--apply` first saves the collections it can touch to
+`.data/backups/before-sheet-sync-<time>.json.gz`, and the load can be undone in Data > Loads. Running it twice changes
+nothing the second time.
+
 ## People and logins
 
 - **Employees**: People > Employees. New, open, edit and delete are on that screen (delete is for the admin; a person with mapped clients goes through the leaver protocol first, or the admin confirms).
-- **Give a login**: open an employee and press "Give a login". Choose the email, a password and the app role. "Switch login off" and "Sign out everywhere" are beside it.
-- **Roles**: admin, team head, relationship manager, reactivation desk, operations, support, accounts, HR, associate. Each sees only its modules and its own clients. Mobile, email and PAN are masked for everyone; a reveal needs a reason and is logged.
+- **One sign-in page for everyone**: the login ID is the person's email, or the employee ID (for example `fc34`) when there is no email; the employee ID works for everyone. A login is made with a temporary password, and the person must choose their own (8 or more characters, letters and a number) before anything else opens.
+- **People > Logins** (admin): everyone on the roster with their login ID, view and status. "Give logins to the people without one" makes them all at once and downloads one PDF: a list, then a slip per person to cut and hand over. It is the only copy of the temporary passwords (only scrypt hashes are stored). Per person: New password, Change the view, Switch login off. `npm run logins` does the same from the Terminal (`--apply --out file.pdf`; `--everyone` renews all; `--url https://…` prints that sign-in address).
+- **Views**: Director (a team head over the whole firm: every client, person and report; set only by the admin on the login), team head (their team), relationship manager (own clients), reactivation desk, associate (sub-broker: own clients), operations, support, accounts, HR. Each sees only its modules and its own clients. In the CRM sheet's roster, Admin = yes becomes Director, sub-brokers Associate, the reactivation desks Reactivation desk, and everyone else Relationship manager. Mobile, email and PAN are masked for everyone; a reveal needs a reason and is logged.
 - **Passkeys**: anyone can add a fingerprint, face or screen-lock sign-in from My account. It needs https (or localhost).
-- **Client app**: `/portal`. A client signs in with the registered mobile or PAN and a one-time code. Until WhatsApp, SMS or email keys are set, the code is shown on the screen instead of being sent.
+- **Client app**: `/portal`. A client signs in with a login ID (`DW` and six digits) and a password made by the firm: on the client's record (Client app card: Make an app login, New password, Switch off) or for many clients at once in Clients > Client app logins. Each comes with a welcome letter (PDF, one page per client) and a message to send; the client chooses their own password the first time. Switching a login off or renewing its password ends the client's sessions at once. Sign-in with the registered mobile or PAN and a one-time code also works once WhatsApp or email keys are set. On a trial server (not production) the code is shown on the screen; a live server never does that, because anyone who knows a client's mobile number could then sign in (`PORTAL_DEMO_OTP=on` forces it, for a demo only).
 - **Lead form**: `/join/walkin` for the reception, `/join/<employee code>` for a person's own link. QR codes for both are under Clients > Overview > Lead doors.
 
 ## Tests

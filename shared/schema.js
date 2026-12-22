@@ -148,7 +148,7 @@ E('subscriptions', 'Subscriptions', 'Subscription', 'admin', ['vendor|Vendor|tex
 
 // Tabs of each module screen: dash = server-described dashboard, ent = generic list, tool = special screen
 export const TABS = {
-  crm: [['dash', 'Overview'], ['ent:clients'], ['ent:households'], ['ent:leads'], ['ent:opportunities'], ['ent:campaigns'], ['ent:campaign_members'], ['ent:segments'], ['ent:sales'], ['ent:notes'], ['ent:referrals'], ['ent:feedback'], ['ent:accounts']],
+  crm: [['dash', 'Overview'], ['ent:clients'], ['ent:households'], ['tool:applogins', 'Client app logins'], ['ent:leads'], ['ent:opportunities'], ['ent:campaigns'], ['ent:campaign_members'], ['ent:segments'], ['ent:sales'], ['ent:notes'], ['ent:referrals'], ['ent:feedback'], ['ent:accounts']],
   engage: [['dash', 'Overview'], ['tool:inbox', 'Shared inbox'], ['ent:journeys'], ['ent:templates'], ['tool:send', 'Send'], ['ent:messages'], ['ent:calls'], ['ent:consents'], ['tool:voice', 'AI voice agent']],
   desk: [['dash', 'Overview'], ['ent:tickets'], ['tool:assistant', 'Assistant'], ['ent:kb_articles'], ['ent:incidents'], ['tool:ladder', 'Escalation ladder'], ['ent:feedback']],
   ops: [['dash', 'Overview'], ['ent:onboarding'], ['tool:kyc', 'KYC monitor'], ['ent:orders'], ['ent:sips'], ['ent:mandates'], ['ent:account_changes'], ['ent:other_assets'], ['ent:documents'], ['tool:forms', 'Forms'], ['ent:compliance_items'], ['ent:suitability']],
@@ -159,7 +159,7 @@ export const TABS = {
   finance: [['dash', 'Overview'], ['ent:revenue_lines'], ['tool:trail', 'Trail check'], ['ent:trail_rates'], ['tool:tds', 'Tax deducted'], ['ent:gst_invoices'], ['ent:spends'], ['tool:roi', 'Return on spend'], ['ent:payables'], ['ent:budgets']],
   incentives: [['tool:position', 'My position'], ['tool:engine', 'Engine'], ['ent:incentive_cycles'], ['ent:incentive_lines'], ['ent:payouts'], ['ent:rates'], ['ent:rate_cards'], ['tool:network', 'RA network'], ['tool:replay', 'Scheme replay']],
   kra: [['tool:scorecard', 'Scorecards'], ['tool:pv', 'Present value'], ['tool:costs', 'Fixed and variable cost'], ['ent:targets'], ['ent:appraisals']],
-  people: [['tool:today', 'Today'], ['tool:hierarchy', 'Hierarchy'], ['ent:employees'], ['ent:attendance'], ['tool:selfies', 'Check-in selfies'], ['ent:leaves'], ['ent:regularizations'], ['ent:help_slips'], ['ent:expenses'], ['ent:payroll_runs'], ['ent:policies'], ['ent:checklists'], ['ent:holidays'], ['tool:org', 'Organisation chart']],
+  people: [['tool:today', 'Today'], ['tool:hierarchy', 'Hierarchy'], ['ent:employees'], ['tool:logins', 'Logins'], ['ent:attendance'], ['tool:selfies', 'Check-in selfies'], ['ent:leaves'], ['ent:regularizations'], ['ent:help_slips'], ['ent:expenses'], ['ent:payroll_runs'], ['ent:policies'], ['ent:checklists'], ['ent:holidays'], ['tool:org', 'Organisation chart']],
   work: [['tool:myday', 'My day'], ['ent:tasks'], ['ent:meetings'], ['tool:calendar', 'Calendar'], ['tool:overdue', 'Pending and overdue'], ['tool:time', 'Time picture']],
   field: [['tool:map', 'Live map'], ['ent:visits'], ['ent:locations'], ['ent:geofences'], ['tool:fieldstats', 'Field numbers']],
   data: [['dash', 'Data health'], ['tool:upload', 'Uploader'], ['tool:feedmatch', 'Feed matching'], ['tool:banks', 'Bank links'], ['ent:data_sources'], ['ent:data_loads'], ['ent:dq_issues'], ['ent:match_queue'], ['ent:snapshots'], ['tool:reconcile', 'Reconcile']],

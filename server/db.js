@@ -304,7 +304,15 @@ export async function sealStatus() {
   return { on: !fkeys().off, fields: out };
 }
 export { rawCol };
-export function col(name) { let base = rawCol(name); const j = journalCtx.getStore(); if (j && !NO_JOURNAL.has(name)) base = journaling(base, j); return SEALED[name] ? sealing(base, SEALED[name]) : base; }
+// ---- Dry run: everything inside dryRun(fn) reads as usual and writes nothing (a preview of a load).
+const dryCtx = new AsyncLocalStorage();
+export const dryRun = (fn) => dryCtx.run(true, fn);
+export const isDry = () => !!dryCtx.getStore();
+function drying(base) {
+  const fake = (d) => ({ ...d, _id: d?._id || uid() });
+  return { ...base, insert: async (d) => fake(d), insertMany: async (ds) => ds.length, update: async (id, p) => ({ ...(await base.get(id)), ...p }), updateMany: async (f) => base.count(f), upsert: async (f, d) => ({ ...((await base.findOne(f)) || fake(f)), ...d }), unset: async () => {}, remove: async () => 0, removeMany: async (f = {}) => base.count(f), bulkSet: async (pairs) => pairs.length };
+}
+export function col(name) { let base = rawCol(name); if (dryCtx.getStore()) base = drying(base); const j = journalCtx.getStore(); if (j && !NO_JOURNAL.has(name)) base = journaling(base, j); return SEALED[name] ? sealing(base, SEALED[name]) : base; }
 export async function journaled(fn) { const j = []; const out = await journalCtx.run(j, fn); return { out, journal: j }; }
 export const unjournaled = (fn) => journalCtx.exit(fn);
 export async function saveJournal(loadId, j) {
@@ -343,5 +351,5 @@ export async function dropAll() {
 // A change made through setSetting is seen at once; a change made by another process is seen within the few seconds.
 const seenSettings = new Map(); const SETTING_TTL = 4000; const fresh = (v) => (v !== null && typeof v === 'object' ? structuredClone(v) : v);
 export async function getSetting(key, dflt = null) { const hit = seenSettings.get(key); if (hit && hit.at > Date.now() - SETTING_TTL) return hit.has ? fresh(hit.value) : dflt; const d = await col('settings').findOne({ key }); seenSettings.set(key, { at: Date.now(), has: !!d, value: d ? d.value : null }); return d ? fresh(d.value) : dflt; }
-export async function setSetting(key, value) { const r = await col('settings').upsert({ key }, { value }); seenSettings.set(key, { at: Date.now(), has: true, value: fresh(value) }); return r; }
+export async function setSetting(key, value) { const r = await col('settings').upsert({ key }, { value }); if (!isDry()) seenSettings.set(key, { at: Date.now(), has: true, value: fresh(value) }); return r; }
 export const forgetSettings = () => seenSettings.clear();

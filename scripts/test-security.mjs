@@ -29,6 +29,7 @@ try {
   const emps = (await call('GET', '/api/e/employees?limit=200', undefined, 'admin')).data.rows.filter((e) => e.status === 'Active' && e.type === 'Employee'); const clientsA = (await call('GET', '/api/e/clients?limit=50&sort=-aumTotal', undefined, 'admin')).data.rows;
   const advA = emps.find((e) => clientsA.some((c) => c.advisorId === e.code)); const advB = emps.find((e) => e.code !== advA.code && clientsA.some((c) => c.advisorId === e.code));
   for (const [who, e] of [['advA', advA], ['advB', advB]]) { await call('POST', '/api/act/hr.login', { _id: e._id, email: `${who}@example.com`, password: 'Str0ng-pass!', role: 'advisor' }, 'admin'); r = await call('POST', '/api/auth/login', { email: `${who}@example.com`, password: 'Str0ng-pass!' }, who); if (r.status === 403 && /device/i.test(JSON.stringify(r.data))) { const dev = (await call('GET', '/api/e/devices?limit=50&sort=-firstSeen', undefined, 'admin')).data.rows.find((d) => d.userName === e.name && d.status === 'Waiting'); if (dev) await call('PATCH', `/api/e/devices/${dev._id}`, { status: 'Registered' }, 'admin'); r = await call('POST', '/api/auth/login', { email: `${who}@example.com`, password: 'Str0ng-pass!' }, who); } }
+  for (const who of ['advA', 'advB']) await call('POST', '/api/auth/password', { password: 'Str0ng-pass-2!' }, who); // a new login chooses its own password first
   ok('Two advisors sign in', !!jar.advA && !!jar.advB);
   const cA = clientsA.find((c) => c.advisorId === advA.code); const cB = clientsA.find((c) => c.advisorId === advB.code);
 
