@@ -5,6 +5,7 @@ import { initDb, dbMode, closeDb } from './server/db.js';
 import { ensureAdmin } from './server/auth.js';
 import { ensureDefaults } from './server/setup.js';
 import { api } from './server/api.js';
+import { panelPages } from './server/panel.js';
 import { startScheduler } from './server/engines/automation.js';
 
 const dev = process.env.NODE_ENV !== 'production';
@@ -25,6 +26,7 @@ process.on('unhandledRejection', (e) => { console.error(`Background error (the s
 const server = express(); server.disable('x-powered-by'); server.set('trust proxy', 1);
 server.use((req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.setHeader('Referrer-Policy', 'same-origin'); if (String(process.env.APP_URL || '').startsWith('https')) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains'); res.setHeader('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)'); next(); });
 server.use('/api', api);
+server.use(panelPages); // staff get their dashboard; the admin and the public pages pass through
 if (process.env.API_ONLY !== '1') {
   const next = (await import('next')).default; const app = next({ dev }); const handle = app.getRequestHandler(); await app.prepare();
   server.use((req, res) => handle(req, res));

@@ -1,5 +1,28 @@
 # DIC Wealth
 
+## Version 5.6: the staff dashboard, spreadsheets, the acquirer share
+
+**Staff see one page: the CRM dashboard.** Everyone except the admin login gets the same page as the firm's Apps Script CRM
+(`server/panel.html`, that page unchanged) working on this database (`server/panel.js`): Clients, Productivity, Leads, Activity,
+Attendance, My KRA, Campaigns. A director also has Approvals, Employees and Task Centre for the whole firm, a team head for the
+team. All other screens and their data addresses are closed to staff. The admin can look at any person's dashboard (People >
+Logins > See dashboard, read only). Settings > Rules > What staff see: `portal` gives staff their modules back.
+
+**After updating, load the CRM sheet once** (`npm run sync:sheet -- "/path/to/appscript CRM.xlsx" --apply`): it adds the due times,
+follow-up status and task history that earlier versions did not keep. Nothing is duplicated.
+
+**Acquirer share.** Motilal Oswal: `rate / 0.7 x (gross - broker sharing)`. Bahubali: the Share column of the brokerage file.
+Each rate counts from its From date. "Acquisition % (distribution)" is stored but no calculation uses it.
+
+**Employee advisory / Employee acquisition** is an option on Clients, Accounts, Sales and Client profitability, and a screen of its
+own (Incentives). Advisory: the person is the RM and someone else is the acquirer. Acquisition: the person is the acquirer, whoever
+advises; sales of every status are included.
+
+**Target setting** (KRA): multiples of the salary for every role, role and salary per person, for one or many months at once.
+Achievement is always of the same month.
+
+**Spreadsheets.** Every list that can be edited opens as a sheet (`ui/Sheet.jsx`): type, paste from Excel, fill down, undo; it saves by itself.
+
 One platform for a mutual fund distribution and broking business: clients across both brokers and mutual funds as one record, engagement, service desk, operations, incentives, HR, field tracking, the team's relationship centre, finance, goal planning, and a client app.
 
 Built with Next.js (plain JavaScript and JSX only, no TypeScript), Express and MongoDB. One Node process serves the app, the API and the scheduler.
@@ -83,6 +106,7 @@ npm run test:engine    # the incentive engine on the firm's own October figures 
 npm run test:api       # every screen and action through the API (369 checks)
 npm run test:feed      # registrar and broker files on a practice feed, and everything that waits for them (66 checks)
 npm run test:connect   # each outside connector against a local stand-in, every document reader, face check, speech, the scenery, news, prices, orders, the hierarchy, go-live progress (97 checks)
+npm run test:panel     # the staff dashboard, sheets, filters and targets
 npm run test:security  # an attack on the running server: sessions, other people's records, injection, uploads, the phone key (52 checks)
 npm run test:mongo     # engine and API checks on your MongoDB, in a scratch database "<name>_selftest" dropped at the end
 python3 scripts/test-helper.py   # the browser helper in a real Chromium against a practice portal (needs Python Playwright)

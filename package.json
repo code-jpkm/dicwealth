@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "NODE_ENV=production node server.js",
     "check": "node scripts/check.mjs",
-    "test": "node scripts/test-engine.mjs && node scripts/test-api.mjs && node scripts/test-feed.mjs && node scripts/test-connect.mjs && node scripts/test-security.mjs",
+    "test": "node scripts/test-engine.mjs && node scripts/test-api.mjs && node scripts/test-feed.mjs && node scripts/test-connect.mjs && node scripts/test-security.mjs && node scripts/test-panel.mjs",
     "test:mongo": "node scripts/test-mongo.mjs",
     "test:engine": "node scripts/test-engine.mjs",
     "test:api": "node scripts/test-api.mjs",
@@ -19,7 +19,8 @@
     "test:feed": "node scripts/test-feed.mjs",
     "sample:feed": "node scripts/sample-feed.mjs",
     "test:connect": "node scripts/test-connect.mjs",
-    "test:security": "node scripts/test-security.mjs"
+    "test:security": "node scripts/test-security.mjs",
+    "test:panel": "node scripts/test-panel.mjs"
   },
   "engines": {
     "node": ">=20.19"

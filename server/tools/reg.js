@@ -26,6 +26,8 @@ export const W = {
   map: (title, points, o = {}) => ({ t: 'map', title, points, ...o }),
   cal: (title, events, o = {}) => ({ t: 'cal', title, events, ...o }),
   cards: (title, items, o = {}) => ({ t: 'cards', title, items, ...o }),
+  sheet: (title, cols, rows, o = {}) => ({ t: 'sheet', title, cols, rows, ...o }), // an editable grid; edits go to o.act as { rows: [{ key, ...changed }] }
+  months: (selected, o = {}) => ({ t: 'months', selected, ...o }),
   tree: (title, nodes, o = {}) => ({ t: 'tree', title, nodes, ...o }),
 };
 export const empName = async () => { const m = Object.fromEntries((await col('employees').find({})).map((e) => [e.code, e.name])); m.admin = 'Admin'; return (c) => m[c] || c || '-'; };

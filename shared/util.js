@@ -87,3 +87,8 @@ export function anyToIsoDate(v, withTime) {
   const x = new Date(s);
   return isNaN(x) ? '' : (withTime ? x.toISOString().slice(0, 19) : isoDate(x));
 }
+
+// A link that opens a list already filtered: every count on a dashboard opens exactly the rows it counted.
+export const listLink = (path, f) => `${path}?f=${encodeURIComponent(JSON.stringify(f))}`;
+export const NONE = { $in: ['', null] }; // nobody assigned
+export const monthsBack = (n, end = today().slice(0, 7)) => { const [y, m] = end.split('-').map(Number); return Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(y, m - n + i, 1)); return d.toISOString().slice(0, 7); }); };

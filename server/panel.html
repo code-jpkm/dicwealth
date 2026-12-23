@@ -1,0 +1,1870 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Clients</title><style>
+:root{--ink:#1A191A;--green:#4ABD5C;--greenD:#3AA54B;--bg:#f4f5f6;--card:#fff;--text:#1c2430;--muted:#5b6675;--border:#e4e7ea;--soft:#f0f2f4;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px;}
+h2{margin:14px 0 2px;font-size:20px;}
+.sub{margin:0 0 12px;color:var(--muted);font-size:13px;}
+.muted{color:#8a93a0;font-size:13px;}
+ 
+.app{display:flex;min-height:100vh;}
+.side{width:212px;flex:0 0 212px;background:var(--ink);color:#c9cdd0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 0;}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 20px 18px;font-weight:700;color:#fff;font-size:16px;letter-spacing:.02em;}
+.blogo-img{width:100%;max-width:168px;height:auto;display:block;}
+.subbar{display:flex;gap:6px;margin-bottom:14px;}
+.sb{cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;}
+.sb.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.loadmore{display:block;width:100%;margin-top:6px;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px;font-size:13px;font-weight:600;}
+.loadmore:hover{border-color:var(--green);color:var(--greenD);}
+.attstrip{display:flex;align-items:center;gap:14px;padding:10px 22px;background:#fff;border-bottom:1px solid var(--border);font-size:13px;}
+.attmsg{color:var(--muted);}
+.attok{color:var(--greenD);font-weight:600;}
+.attbtn{cursor:pointer;background:var(--green);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:600;}
+.attbtn:hover{background:var(--greenD);}
+.attbtn:disabled{opacity:.6;}
+.attrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+.attinfo{flex:1;}.attd{font-size:14px;font-weight:600;}.attt{font-size:12px;color:var(--muted);margin-top:2px;}
+@media(max-width:760px){.attstrip{padding:10px 14px;}}
+.blogo{color:var(--green);font-size:16px;}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;color:#c9cdd0;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;}
+.ni:hover{background:rgba(255,255,255,.06);color:#fff;}
+.ni.active{background:rgba(74,189,92,.16);color:#fff;}
+.nidot{width:7px;height:7px;border-radius:50%;background:#4b4b4b;}
+.ni.active .nidot{background:var(--green);}
+.sidefoot{margin-top:auto;padding:14px 20px 4px;font-size:12px;color:#9aa0a4;border-top:1px solid rgba(255,255,255,.08);}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:14px;background:var(--card);border-bottom:1px solid var(--border);padding:14px 22px;}
+.burger{display:none;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text);}
+.welcome{font-size:18px;font-weight:600;}
+.who{margin-left:auto;font-size:13px;color:var(--muted);background:var(--soft);padding:6px 12px;border-radius:20px;}
+.actions{position:sticky;top:53px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;background:var(--bg);padding:12px 22px;border-bottom:1px solid var(--border);}
+.act{cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;}
+.act:hover{border-color:var(--green);color:var(--greenD);}
+.content{padding:18px 22px 48px;max-width:1160px;width:100%;}
+.secttl{font-size:16px;margin:2px 0 12px;}
+.empty{color:var(--muted);font-size:14px;padding:18px 0;}
+ 
+.cbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.csearch{flex:1;border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:14px;font-family:inherit;background:var(--card);}
+.csearch:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(74,189,92,.15);}
+.ccount{font-size:12px;color:var(--muted);white-space:nowrap;}
+.otherwrap{margin-top:10px;}
+.otherhead{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 2px 6px;margin-top:8px;border-top:1px dashed var(--border);}
+tr.orow{cursor:pointer;}
+.notyours{background:#fff7e6;border:1px solid #ffd591;color:#8a5a00;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.45;}
+.btabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.btab{cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.btab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.bc{background:var(--soft);color:var(--muted);border-radius:10px;padding:0 7px;font-size:11px;}
+.btab.active .bc{background:rgba(255,255,255,.20);color:#fff;}
+ 
+details.bgrp{background:var(--card);border:1px solid var(--border);border-radius:10px;margin:8px 0;overflow:hidden;}
+details.bgrp>summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:14px;list-style:none;}
+details.bgrp>summary::-webkit-details-marker{display:none;}
+details.bgrp>summary:before{content:"▸  ";color:var(--muted);}
+details.bgrp[open]>summary:before{content:"▾  ";}
+details.bgrp[open]>summary{border-bottom:1px solid var(--soft);}
+.tablebox{overflow-x:auto;background:var(--card);}
+table{border-collapse:collapse;width:100%;font-size:13px;}
+th{background:var(--soft);color:var(--text);text-align:left;padding:9px 12px;font-weight:600;border-bottom:1px solid var(--border);}
+th.num,td.num{text-align:right;}
+td{padding:9px 12px;border-top:1px solid var(--soft);}
+tr.crow{cursor:pointer;}tr.crow:hover td{background:rgba(74,189,92,.08);}
+tr.crow:active td{background:rgba(74,189,92,.16);}
+ 
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-left:4px solid #c79100;border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+.tinfo{flex:1;}.ttext{font-size:14px;font-weight:600;}.tmeta{font-size:12px;color:var(--muted);margin-top:2px;}
+.tbtns{display:flex;gap:6px;}
+.taskopen,.taskdone,.taskcomplete,.empedit{cursor:pointer;border-radius:6px;padding:6px 12px;font-size:12px;white-space:nowrap;}
+.taskopen,.empedit{border:1px solid var(--border);background:var(--card);color:var(--text);}
+.backlink{display:inline-block;color:var(--muted);font-size:13px;cursor:pointer;margin:2px 0 10px;}
+.backlink:hover{color:var(--text);}
+.profhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
+.empopen{color:var(--muted);font-size:13px;white-space:nowrap;align-self:center;}
+.taskdone,.taskcomplete{border:none;background:var(--green);color:#fff;}
+.taskopen:disabled,.taskdone:disabled{opacity:.6;}
+ 
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;}
+.lrow:hover{background:rgba(74,189,92,.08);}
+.linfo{flex:1;}.lname{font-size:14px;font-weight:600;}.lmeta{font-size:12px;color:var(--muted);margin-top:2px;}
+ 
+.chip{display:inline-block;background:var(--ink);color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600;margin-right:4px;vertical-align:middle;}
+.chip.task{background:#c79100;}.chip.st-open{background:#5b6675;}.chip.st-prog{background:#c79100;}.chip.st-done{background:var(--green);}
+.chip.k-task{background:#3b5bdb;}.chip.k-follow{background:#0c8599;}
+ 
+.duegrid{display:grid;grid-template-columns:1fr auto;gap:8px;}
+.famwrap{display:flex;gap:10px;margin-bottom:10px;}
+.fam{flex:1;}
+.famhead{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:5px;}
+.famrow{display:flex;gap:6px;}
+.kind{flex:1;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 6px;font-size:13px;font-weight:600;font-family:inherit;width:100%;}
+.kind.active{background:var(--green);border-color:var(--green);color:#fff;}
+.chanrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:2px 0 8px;}
+.chanlbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
+.chanopt{font-size:13px;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.agrp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.agrp-overdue{color:#c92a2a;}.agrp-today{color:#b8860b;}
+.due{display:inline-block;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600;vertical-align:middle;}
+.due-over{background:#ffe3e3;color:#c92a2a;}
+.due-today{background:#fff3bf;color:#8a5a00;}
+.due-up{background:var(--soft);color:var(--muted);}
+.due-none{background:var(--soft);color:var(--muted);}
+.chip.sale{background:var(--green);}.chip.newc{background:#2a6cb0;}
+.chip.lst-new{background:#5b6675;}.chip.lst-contacted{background:#2a6cb0;}.chip.lst-interested{background:#c79100;}.chip.lst-converted{background:var(--green);}.chip.lst-dropped{background:#9aa3ad;}
+ 
+#overlay,#toverlay,#noverlay,#aoverlay,#qoverlay,#apoverlay,#eoverlay,#taoverlay,#coverlay,#moverlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:20;}
+#drawer,#tdrawer,#ndrawer,#adrawer,#qdrawer,#apdrawer,#edrawer,#tadrawer,#cdrawer,#mdrawer{position:fixed;top:0;right:0;height:100%;width:410px;max-width:94vw;background:var(--card);box-shadow:-4px 0 22px rgba(0,0,0,.2);transform:translateX(100%);transition:transform .18s ease;z-index:21;display:flex;flex-direction:column;}
+#drawer.open,#tdrawer.open,#ndrawer.open,#adrawer.open,#qdrawer.open,#apdrawer.open,#edrawer.open,#tadrawer.open,#cdrawer.open,#mdrawer.open{transform:translateX(0);}
+.covbar{height:6px;border-radius:4px;background:var(--border);margin-top:7px;overflow:hidden;max-width:420px;}
+.covbar>span{display:block;height:100%;background:var(--green);border-radius:4px;}
+.datebar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 14px;}
+.datebar .dquick{display:inline-flex;gap:5px;flex-wrap:wrap;}
+.datebar .dlab{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;}
+.datebar .dinput{font-size:13px;padding:4px 7px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);}
+.thread{margin:8px 0 2px;border-left:2px solid var(--border);padding-left:11px;}
+.tupd{margin:7px 0;}
+.tupmeta{font-size:11px;color:var(--muted);}
+.tuptext{font-size:13px;color:var(--text);white-space:pre-wrap;}
+.pdot{width:9px;height:9px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:2px;}
+.pdot.red{background:#e0483d;}.pdot.amber{background:#e8a13a;}.pdot.grey{background:#9aa3ad;}
+.tstat{font-size:12px;border:1px solid var(--border);border-radius:6px;padding:5px 7px;background:var(--card);color:var(--text);cursor:pointer;flex:none;}
+.task.tdone{opacity:.6;}.task.tdone .ttext{text-decoration:line-through;}
+.tcsearch{flex:1;min-width:160px;border:1px solid #d0d6de;border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;background:var(--card);}
+.tctabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;}
+.tctab{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;}
+.tctab.active{background:var(--green);color:#fff;border-color:var(--green);}
+.tctab .tcn{opacity:.7;font-weight:700;margin-left:3px;}
+.tag.byd{background:#eaf1f9;color:#2a6cb0;}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);font-weight:600;}
+.dx{border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted);}
+.dbody{flex:1;overflow-y:auto;padding:14px 18px;}
+.detail{border:1px solid var(--soft);border-radius:8px;overflow:hidden;margin-bottom:14px;}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-top:1px solid #f1f3f6;font-size:13px;}
+.drow:first-child{border-top:none;}.dk{color:var(--muted);}.dv{font-weight:600;text-align:right;word-break:break-word;}
+.nhead{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:4px 0 8px;}
+.tmeta-area{padding:12px 18px;border-bottom:1px solid var(--border);}.tmeta-area .ttext{font-size:14px;font-weight:600;}
+.slabel{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.04em;}
+#tthread{flex:1;overflow-y:auto;padding:14px 18px;}
+.note{border:1px solid var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fafbfc;}
+.note.istask{border-left:4px solid #c79100;}.note.issale{border-left:4px solid var(--green);}
+.nmeta{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.ntext{font-size:14px;white-space:pre-wrap;}
+.dadd{border-top:1px solid var(--border);padding:12px 18px;overflow-y:auto;max-height:66vh;}
+.dfield{width:100%;box-sizing:border-box;border:1px solid #d0d6de;border-radius:8px;padding:9px;font-family:inherit;font-size:14px;margin-bottom:8px;background:var(--card);}
+.dadd textarea{width:100%;box-sizing:border-box;border:1px solid #d0d6de;border-radius:8px;padding:9px;font-family:inherit;font-size:14px;resize:vertical;}
+.tcheck{display:block;font-size:13px;color:var(--text);margin:2px 0 8px;cursor:pointer;}
+.newsale{cursor:pointer;border:1px dashed #b9c2cd;background:var(--card);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;width:100%;}
+.newsale:hover{background:rgba(74,189,92,.08);border-color:var(--green);}
+.modetabs{display:flex;gap:6px;margin-bottom:10px;}
+.mtab{flex:1;cursor:pointer;border:1px solid #d0d6de;background:var(--card);color:var(--muted);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:600;}
+.mtab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.two{display:flex;gap:8px;}.two>div{flex:1;}
+.autoline{background:rgba(74,189,92,.10);border:1px solid rgba(74,189,92,.30);border-radius:8px;padding:7px 10px;font-size:12px;color:#2c5533;margin-bottom:8px;}
+.annual{font-size:12px;color:var(--greenD);margin:-2px 0 8px;}
+button.primary{margin-top:4px;width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;}
+button.primary:hover{background:var(--greenD);}
+button.primary:disabled{opacity:.6;cursor:default;}
+@media(max-width:760px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;z-index:30;}
+  .app.sideopen .side{transform:translateX(0);}
+  .burger{display:block;}
+  .who{display:none;}
+  .content{padding:14px;}
+  .actions{padding:10px 14px;top:51px;}
+  .top{padding:12px 14px;}
+}
+</style></head><body><div class="app" id="app"><aside class="side"><div class="brand"><img class="blogo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABuAWgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4&#43;Tl5ufo6erx8vP09fb3&#43;Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3&#43;Pn6/9oADAMBAAIRAxEAPwD5aooooAKKK2fD/hbxBr3OlaVc3EfeXbtjH/AjgVMpKKvJ2InONNc03ZeZjUV3X/Ct7i1GdZ8TeHtMPdJLrew/AYqxdfDiwtrK3vZvG2kxW9zn7PLJA6pJj0bOKy&#43;tUu/4M5XmGHX2vwb/ACR57RXbSfDXWZkMmjajo2tKO1peLv8A&#43;&#43;Tj&#43;dcrq2l6lpNz9m1OxuLOXss0ZXP07H8KuFWE9Is2pYmlVdoSTf4/duU6KKK0NwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAJbP/AI/IP&#43;uqf&#43;hCiiz/AOPyD/rqn/oQooAiqzpljeanfxWNhbyXFzM22ONBkk/0Hv2qGCKSeZIYY2klkYIiKMlmJwAPfNegarcxfD7STommSI3iS7jB1G8Q5Nqh5EMZ7H1P4&#43;mMqlRxtGO7OevWcLQgrye3&#43;b8l/wAAiktPDPgjC6lHF4h8QLybUN/olq3o5/jYen8qwvEHjPxHrfyXepSRWw4W2tv3USj0Cr1/HNYaQzzZdIZpOckqhb9ajIIJB4I6g9RSjRineWr/AK27E08LBPmn70u7/RdDq/h3pGnXEuoa/rUfmaXo8QmliA/18hPyR/iev4VraL47n1nXLjTvFQSfRdUZYngAwtn2Ro/Tbx/Oq/geNtT&#43;HvivRLUFr39zexxjrIkZ&#43;YD16fqK5LQ9PudW1e006zQyTXEqogHueT9AMn8KycI1JT5&#43;n4aXv/XY55U4Vp1XV&#43;zovJWTuvn18vIn8SaXceHfEl5pjSETWkxRZUO0sOqtkeoINbWj&#43;PtXgthp&#43;spFr2mHhra&#43;G8gf7L9QfzpnxbvIL34ganJbOJI42SDeOjFECk/mD&#43;VctHHJK22NHkYdQilj&#43;laRiqtOLmtbG8IRxFCEqy1sn87fgdtqPhXTNc06XWfBEsswiG660qY5uIB6p/fX/OT0rh6u6Xf6jompw39lLLaXcJyjYIPuCD1B7iuw8U2Vl4r0CTxjotulvewEDWbKPopP/LZR/dPf/EGkpSpNKTun1/z/AMyYznh5KM3eL2fVPs/Xo/k&#43;5wVFFFdB2hRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQBLZ/8AH5B/11T/ANCFFFn/AMfkH/XVP/QhRQB2fw4ih0fTdT8bXkauNOHk2CN0e6ccH/gIP6&#43;1cZdTzXV1Lc3MjSzTOXkdurMTkmuy8dk6X4L8LeHk&#43;Vmt21G5Hq8h&#43;XP0Ga4isKPvN1O/5L&#43;rnHhffcqz6uy9Fovv1fzPUb/xR4kg&#43;HOg6voOpSW8NspsL9I41O2VfuMcg8Fcfp61lWfjSx14iw8c6fb3MT/Kuo28IjuLc/3vl&#43;8PX&#43;RrE8GeJm8PzzwXVsl9pV6nl3tnIcCRexHow7H/ACNabRPh/fyfaNO8ZyabE3Jtr20Z5I/YMvX/ADzWDpQg2pR9Glr&#43;GpyPD0qLcZwe7alFa6&#43;mun3NDJ9F8Q&#43;DPF2nz6I5vjcNu064gXcl0h/hIHt1H4&#43;9dd4haHRZtWl8JaNjxC9qJdVkt38yPTVb76x/7RPJx0xn2rKtPGGkeHdLi8OeHNWvpY5Zv32q3UWVtVbhmhi6g4z/AD5qbRvDx8EatN4t1XXA&#43;nRkmza2k3SanvGQv0Octn6&#43;9ZTbes9&#43;m/vev&#43;Xz2OarKUrSqrW2is1z69V&#43;nz20fPeF/DVhFpP/AAlHi2SWDSc4trdDia&#43;f0Xvt/wBrv6gc1JdfEjWYcweHrey0GxXhIbWBS2P9pyMk1LeahovjWRrzxB4lm0e&#43;RilvAbQvaww/wqpXnPqTjNFm3gTwtIL9NSbxRqUR3W8KwmK2RuzOW5bHpWztJ/vItvtbT/L5nS7TbdaDlLpGz5V82rerfyLvxS1TUj4R8PaTrdybjV5Q19dFlUNGrZEaHAHYn8q5bwFr7eHfEUN4432cg8m8iPIkhbhgR7dfw96zNa1O81nVLjU7&#43;bzri4fc7dvYD0AHAFU62p0UqfJLrv8AM66OEjGh7KS3ve22vb06G/8AEDQl8PeKLmxhO60bE1o/ZoX5X8uR&#43;FYHTk13Pik/2v8ADHw5rLfNPYyyaZM3cqPmTP4D9awvh8qv4&#43;8OI6q6Nq1oGVhkEGdMgjuKqjJuGu60&#43;4vCTlOlaW6un8tPx3MHzIv&#43;esf/AH2KPMi/56x/99iv1G8YHwN4R8N3fiLxBp2mWmm2YUzzfYFfaGYKPlVSTywHArzmP41/s7XLiB9T0cK3B87RZFT8SYsVqdJ8AjkZHI9aK/QPxd8D/hD8UPD/APa3hyDTtPmuE3W2q6GUCE/7SL8jjPUEA&#43;4NfEPxJ8F614A8ZXnhjXo1FzbkMksefLnib7siE/wn8wQQeRQBzBeMHBkQH0LCnV&#43;hn7K&#43;iaPdfs/eEri50qwmme2ctJJbIzN&#43;&#43;kHJIya&#43;CvFEDy&#43;NNXtraFnd9VuI4oo1yWJnYKqgd84AFAGRSorOpaNWdR3UZH6V9yfAj9mrw14Z0e31zx9Z22sa66CV7a4w9rZd9u3pIw7s2RnoOMnqNT&#43;P/wAE/Dd0dHh162dYjsYadYPLCmOMbo12n8M0AfnkCDnaQcdcGiv0H8VeGvgb8X/BN74hWfRjbW8bNJrVmVt57MgZJkOARgc7ZBg&#43;lfAesQWdrq13bafff2hZxTulvdeUYvPjBIV9h5XIwcHpQBUort/hxpGmeING1/SZbOJtVW2&#43;0WM5zvUjgqOfXb/30a4j8Me1RGalJx7GNOspzlDrG34hRXc/CPQ9K1G9v9T16GKTS7CFQ4lzsMjsAucenP5isPx7o39g&#43;LtR0xVKxRyloR/0zb5l/Q4/CpVaLqOn1REcVCVd0Fulf&#43;vvX3mFRWl4X0t9a8RWGlR5zczqjEdl6sfyBrQ&#43;Iy6VF4xv7XRrSK1srZxAqx5wzKMM3J9c/lVc65&#43;T5mjrL2qpdbX/AK/roc9g&#43;lGD6GvUdU/4RPw54S8N3d34QtNSn1GzDyOZmQ7gq5J65zurH/4SzwX/ANE6s/8AwMb/AArKNeUleMG18v8AM5YY2dRc0KTa16x6O3c4WitrxVqekancQPpGgRaMkaFZEjlL&#43;YScg89MDisWtottXasdkJOUU2reX/DBRXqvgjwr4dPhuwt/EEKf2p4hMv2B2zugVU&#43;UjnjJ598gV5jqNpPYX89jdJsnt5GikX0YHBrOnWjUk4roYUMXCtOUI9Px6afNWIKKRuFY&#43;gNdx8WtI03SLzRk02zitVn01JZQmfncnljk9auU0pKPf9DSdZQqRpveV/wOIpcH0pK6/R/EnhS00u2tr3wNa31zHGFluGuWUyt/eIxxROTitFcdWpKCvGLl6W/Vo5HB9DRg&#43;hr1q3m8GTeArnxV/wAINZjyLsW32fz25yV&#43;bd/wLpjtXMX3ifwjPZTw2/gG0t5pI2WOYXTExsRgNjHODzWMK8pN2g9NOn&#43;Zy08bOo2o0no7PWO/3nF0V23wi0jTdX1LVYtTs4rpIdOeWMSZ&#43;VwRhhg9a4heVB9hW0Zpyce36nTCspVJU1vG34i0UjcKT7Gu3&#43;Lmk6bpGp6VFplnFapNpqSyKmfmck5JyetEqiUlHv8AoOdZRqRpveV/wOOs/wDj8g/66p/6EKKLP/j8g/66p/6EKKs1Ox&#43;NZ2&#43;Ontx922s7eJR6AJn&#43;tV/CXhW0uNGl8TeIrt7PQ4H2fuRuluHzjYo/h54yf/r1Y&#43;M373xZBqC8x32nW06H1&#43;TB/lWN4R8U6l4bnlFsIrizuBtubOcboph7jsff&#43;dckFN4eKhvZf8E8yjGrLBQVJ2dl/wAG3Z&#43;ZuyePoNNzB4V8M6VpkA4Es8Innb3Zj3/Okt/Hyagwt/FmgaZqlq3DPDbiGdPdWXv7cfWiSP4bayfPW71Pw1O3LQGH7RAD/skcgUkNt8PNJzci71TxPNHysCWxggJ/22POPao5aVvgd/nf7/8AgmfJh7W9lLm9Hf8A8C2/E1B4O8LaYF8WXerG78MMgktLcgrPcSEnEJ6dCOT3745NZcHivTdf8QT/APCW2KnT7iIW9sYCR/Zq54Majg9snGTj04qmPG97c&#43;J4dW1Oys761jQwJYGMeTHCwwUjH8Jx/F1rptR0zw14Hl/4SGNJry7uY1n0nTbqMhrXP8cw9FJwM9/fkJpx0qXcnt/XfuyHGUHavdza92z28r9Hs2&#43;vpoUrvw14e8ESPceJ501m6ZibDT4GKCRO0sp6qPb&#43;fag3xJ1iJtlhpWg2NuOBDHp6sMehJ5NVdC8VxG71BPE&#43;mprcGqOHuHOBcKw6NG3bGfu8CrMmjfD2eTzIPGF/ZIeTBc6czSKPTI4NVypP98m396&#43;5bGns0n/tUXJ97Nr5Jbfdr36E8XiTwt4jP2bxToVvpk78LqemJsKH1ePuPzrn/GXhq98MaoLS6eOaKVPNt54/uzR9mx1B9Qf1roINd8F&#43;GP3vhzTbnWNTX7l7qShY4j/eWMd/y&#43;tcfrGp32sajLqGpXL3NzKcs7foAOwHYCroxkpXirR8/wBO39aG2GhNVLwTjDs&#43;/kt18/u6nV6MfO&#43;DXiCNuRb6nbSr7FgAaxvh3/yUHw1/2GLP/wBHpW1p4&#43;y/BXVJW4N9q8USe4RQT/WsX4d/8lB8Nf8AYYs//R6VdHefr&#43;iNcL8VT/F&#43;i/U&#43;&#43;P2vf&#43;TdfFf&#43;5b/&#43;lMVfnUetfot&#43;14C37O3ioKCTst&#43;AM/8ALzFX53R21zNKI4baeR2OAqRMxP0AFbnWe/8A7CnivUtM&#43;K7eFUmdtM1m1ld4CflWeJd6yAdiVDKfXIz0Fd5/wUL0a2Om&#43;E/EKxqt0tzNYu/do2TzFB&#43;hQ/8AfRqH9iz4PeINH8QSfEDxTp8&#43;mKts8GmWtwpSZzJjfKynlV2jAB5O4nGMZyv2/wDxdZ32vaD4Ms5Vkm00Pe3u052PIoWND6HbubHoy&#43;tAHu37Jv8Aybv4Q/69ZP8A0fJXyn&#43;zno9trP7V0aXaCSKz1HUL4Ke7xvJsP4Myn8K&#43;rP2Tf&#43;Td/CH/AF6yf&#43;j5K&#43;OvhL4ttfBX7Sseu38ix2P9sXlrdyN0jimkkQufZSVY&#43;wNAH0l&#43;3d4r1DQvhhYaHp00kH9u3hguXQ4JgRC7Jn0Y7QfUZHevhav0S/ap&#43;G958S/hosOiBJNY02cXlkhYAT/KVePJ4BZTwTxkDtX576vp2oaRqEun6tY3VheRMVkguYmjkU&#43;hVgDQBHDd3UNtcW0NzNHBchRcRJIQkoU5XeBw2DyM9DUNegeFvg58RPEvg/UPFWl&#43;Hbl9Ps0DoJFKS3Y/i8hCMybRyfXoMnivPzwcGgDoPh1rH9h&#43;M9Nv2bbEJRFN/uP8p/LIP4VL8TNH/sTxtqNmq7YXk8&#43;H02P836HI/Cua68V6trmlyeOdD8HarCC1xLINNvmHUYPLH/vlj/wIVzVGqdRTez0f5r9Tz8RJUMRGq9mmn8tV&#43;pj67/xIfhNpWkjKXWtzG&#43;uPURLjYP8A0H9af8Sf&#43;J54S8OeLlAMrwmxvCP&#43;eiZwT&#43;TfmKy/izqkepeNbqO3I&#43;y2IWzgA6BU4OP&#43;BZ/KtP4d/wDE88G&#43;I/CbnMvlC/swf76YyB&#43;S/mays4wjVe97v0f&#43;Wn3HMounShiZb3u/SWj&#43;5W&#43;4T4RommQa54vnUbNLsykGe8z9B&#43;WB/wACrgpHeSRpJGLOxLMx7k8k/nXf&#43;KP&#43;JB8KtD0MDZc6rIdQuh32cbAfzX/vmvPq2o&#43;85T7v8F/TOvCfvJTrd3ZekdPzuz1/xJ4V1fxL4H8H/wBlrbN9nsf3nnTiP7ypjGevQ1zH/CrPFv8Azz07/wADkq38Tc/8IP4Hx/z4t/6Clee5b1NZYeNRw92Std9PN&#43;ZzYGFd0rwmkry&#43;zf7T80XNc0y70bVZ9MvhGLiAgOI3DryAeCOvBq54K0OTxF4nstKUHZK&#43;ZmH8MY5Y/lx9SKx&#43;a9P&#43;HY03wt4Lu/E2tNcxHVWNlam3UGUR4O5lz7gnP&#43;yK2rzlTp6b7fM68XWnRoaayei9X5fic78RfEbX/jc3emyeXb6YywWG3oojPUfVh&#43;WK0PivbQ6nBpfjWxQCDVYQlyB/BOowQfqAR/wGq4/4VZjr4q/8h11HhpvCOv8AhzUPBGhzap5k6NdW328LhZVwRtI9wMj0zXNKSpqLjF6eXT&#43;tTgnUVBU5QhJKGjuvsve/5nkD/cb/AHT/ACr0X44/8f8AoH/YJT&#43;deeXEbxNLFKhSRNyup6qRkEfnXofxx/4/9A/7BKfzroqfxofM7a/&#43;9Uf&#43;3vyR53RRRXQdx6Hp/wDyQTUv&#43;wsv80rzyvQ9P/5IJqX/AGFl/mleeVz4fefq/wBDhwW9X/G/yR6N8BUaXXdYiTG59MdRk9ywAqkvwq8XBQDHpvA/5/V/wq38C/8AkMa3/wBgqT/0IV52rNsX5j0Hes0putPldtul/wBTCMassVV9nJL4d1fo/NHct8KvFxUgR6byP&#43;f1f8KufHiNotd0iJ8bk0tFODnkMQa86dm2N8x6HvXofxz/AOQxon/YJj/maGpqtDmd9&#43;lv1G41Y4ql7SSfxbK3RebOBs/&#43;PyD/AK6p/wChCiiz/wCPyD/rqn/oQorsPUOy8Qr/AGz8MdC1dPmm0mRtNuvUITujJ/l&#43;NcRXWfDbVbOC&#43;utC1d9uk6zF9nnY/wDLJ/8AlnJ&#43;B/n7VieI9IvNB1q50q/TE0DYz2dezD2I5rCl7snB&#43;q9H/k/0OPDv2c5UX6r0f&#43;T/AAsbfgrRNNbT7rxN4j8z&#43;x7JhGsKHDXcx6Rg&#43;nqf/r1buPib4ijkCaQlhpFknEdrb2yFQvuSOf0rQu4vDeseENA0mLxlp&#43;mpYws9xDNBIS878s3AwcciqltceBvCoF1ZSyeKNWTmFpITFaRN2bB5Yj8fwrBuM23KLb6K2n46fM5HKFWTlUg5O7smnZL5q2u9/kdTHJA9npviHU/C1o/i2ZHlsbS3BQTIq5FxNH0ULgnn2/Dj/AniDWr/AMdDzlTVG1pxb3sNwMrLGeT/ALoUZIx0xSeAtb1DUPivpWp6hcvPcXV15UrHurKV2gdl56Vb&#43;Hduth441&#43;VB8&#43;mWN88PsykqD&#43;RqXBU4yTV3b/PT0MnSVGFSM1d8t1vpdvRdknb&#43;rW09e1WTwtZzS&#43;BtFhttLiumtpdXkjE0kso6gFs7VB4B7kfnlWPjuPWSNO8c2VtqFlJ8v2uOER3Fsf74K9QPT&#43;fSsLwb4qu/D7yxPDHf6bdrtvLKblJRjr7N7/nWtPpHgPVn&#43;06X4mfQy3JtNRt2cJ7K69R9c1Xsow0mv&#43;3lv/n&#43;hq8PTpNxqxb7TV2/m1dp/h&#43;Rh&#43;M9Am8Oa29g8ongZRLbXC/dmib7rD&#43;R96xfwJ&#43;ld347n0U&#43;DNE0228QWur6hpsjxeZBG6jyG5Ayw/hIA61T&#43;GmjW1xfTeINXGzRdIHn3DHpJIOUjHqScHH0HetoVbUuaXT8f&#43;HOqliXHD&#43;0qbrTa19bLTz/AFLfxFH9jeGPDfhTOJ4IGvbxfSWXoD9Bmua8IX1vpni3RtSuywt7TULe4lKruIRJVZsDucA8VH4k1a513XbzVrv/AFtzIX2/3B0VR9BgVnVdGDhBJ79fU1wtJ06SUt936vVn30f2q/hGVIa71kg9jpclMb9qr4RRqWSbWWYDoulOCfzxXwRRWp0H1n8S/wBr5p7KWy&#43;H&#43;gz20rgqNR1PbmP3SFSQT7scexr5V1K&#43;vNT1K41HUbqa7vLmUyzzzOWeRyclmJ6k1WooA&#43;wvgN&#43;0L8OPBvwi8P8AhnW7rVE1CwgZJ1i095EBMrsMMODwwr5M8RXUN94h1O9gJMNzezzR7lwSryMwyO3BHFUKKAPon4D/ALTeqeC9MtvDfi&#43;yuNb0a3UR21xE4&#43;1WyDonzcSKBwASCBxkjAHvcP7SPwS1GBLm71t4pFGRHdaVMZF/JCPyNfn3RQB9nfEv9rnw/a6fNaeAdLutRv2Uql5fRGG3iP8AeCE73&#43;mFHvXx5rGo3ur6td6rqM5uL28mee4lIALyMcscDAGSe1VKKACu3&#43;H3j6TwppN9YGya6Ez&#43;bbsJAoifbgkgjkcKePSuIoqKlONSPLJaGNehTrw5KiuhXZncu7FmY5YnuT1Na/gzXJPDniS11dIzKsJIkiDY8xGBBXP&#43;elY9FVKKknF7FzhGpFwktHodB4&#43;8SN4p8QNqXkNbxLEkUUJYNsUdeR6kk1z9FFKEVCKitkFKnGlBQgrJHoA8beG7vQdK0zWvCkuoNp1uIUf7XsHQAkAeuB1qD/hIvh9/0IEn/gwauGorL6tBbX&#43;9/wCZyrAUls2vSUl&#43;pveKtS8O6gLYaH4ffSNhbzj9oMhkBxjGemOfzqfxx4nj18aba2Vk1jp&#43;nW4hggaQMc92JAHJAH&#43;TXNUVapRVvI2jh4RcXq&#43;W9rtvf1Cr2ganPo2tWmqWx/e20okAz94d1PsRkfjVGiraTVmbSipJxezNjxnqlnrniG71SysnskujveJ3DYcjDEEAdev5112qeOvCurpaHWPB015NbW6wI5vdvygegx35rzmispUISSXbbVnNPB0pqKd/d21a/FM7n/hIvh9/0IEn/gwauX8RXWmXmqyXGkaadNtCqhbcyF9pA5OT6nms6iqhSjB3V/vbKpYaFJ3Tfzbf5s6S28Sxw/D268LGzcyT3guBceYNoAK8bcZ/h9a5uiiqjBRvbqaU6Uad&#43;Xq7v1Ol8A&#43;Jo/DF7fXElm90Lqza3AWQLtJOc8jmuaAwAPQYoooUEpOS3YRpRjNzW7tf5ARkEeoxXSePvEsfia9sbiOze1FrZrbFWkDbiDnPA4rm6KHBOSk90EqUZTU3ur2&#43;ZLZ/8fkH/XVP/QhRRZ/8fkH/AF1T/wBCFFUaEVd/pF5Y&#43;N9Ht/D&#43;s3MdrrlouzTL&#43;U/LOvaGQ&#43;vof65B4Cis6lPnXZrYxrUVVS1s1s&#43;39dUXdZ0zUNH1CTT9StpLa5jPzI/p6g9x7iqVdppXjO3vdOj0bxnYNq9lGMQ3Sti7t/8Adb&#43;Iex/Wph4CttYbzfB/iKw1ONj/AMe9y/kXEf1Ujn8MVHtuTSorefT/AIHzMFinS0rrl8/sv59PR/iVvg9aiXxxbX0p222mxyXs7noqopxn8SKsfC7UY7n4hTpcMETWY7m3JPrLll/XitTxNoupeEvDEnhzSdM1C7uL4K&#43;qajHbOY2UciGPA&#43;6O5/x44G2sNYiukkt7G/WeJw6Fbd9ysDkHp61kuWspSvo1Zf5/eYR5MWqk09JKy9FfX739yRVvLaWyu5rOdSksDtE6nsynB/lUVesa34Q1DxxpqeI7bTpdL1rAS&#43;t7qMwxXDAY81GI4465/wD14S&#43;HvCXhw&#43;Z4n1tNVu16adpbbhn0eTsPpirjiotefZGlPMKco23l1S1d/wDLz2MTwf4WvvEdxI4dbTTrcbru&#43;m4jhUdeT1b2/OrvjjxFZ3Vrb&#43;HfD0bQaDZHKZ4e5k7yv/TP19AK3ivxdfa5BHp8MMOm6RD/AKmwthiMY6Fj/EfrXN1UYSlLmn8l/XU1hSnUmqlXpsu3m&#43;7/AAXTuFFFFbnWFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAEtn/wAfkH/XVP8A0IUUWf8Ax&#43;Qf9dU/9CFFAEVFFFABSglWDAkMOhHUUlFAG5p/i/xTp6hbTxBqMajovnlgPwbNXm&#43;Ivjdl2nxHeAewQH/0GuVorN0ab1cV9xhLC0JO7gn8kaWp6/rmqZGo6vfXQP8ADJOxX8s4rN6DA4FFFWkkrI1jGMVaKsgoooplBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAS2f8Ax&#43;Qf9dU/9CFFFn/x&#43;Qf9dU/9CFFAH//Z" alt="DIC Wealth"></div><nav class="nav"><a id="nav-clients" class="ni active" onclick="showSection('clients')"><span class="nidot"></span>Clients</a><a id="nav-tasks" class="ni" onclick="showSection('tasks')"><span class="nidot"></span>Productivity</a><a id="nav-leads" class="ni" onclick="showSection('leads')"><span class="nidot"></span>Leads</a><a id="nav-activity" class="ni" onclick="showSection('activity')"><span class="nidot"></span>Activity</a><a id="nav-attendance" class="ni" onclick="showSection('attendance')"><span class="nidot"></span>Attendance</a><a id="nav-kra" class="ni" onclick="showSection('kra')"><span class="nidot"></span>My KRA</a><a id="nav-approvals" class="ni" onclick="showSection('approvals')" style="display:none"><span class="nidot"></span>Approvals</a><a id="nav-employees" class="ni" onclick="showSection('employees')" style="display:none"><span class="nidot"></span>Employees</a><a id="nav-taskcentre" class="ni" onclick="showSection('taskcentre')" style="display:none"><span class="nidot"></span>Task Centre</a><a id="nav-campaigns" class="ni" onclick="showSection('campaigns')"><span class="nidot"></span>Campaigns</a></nav><div class="sidefoot">{{NAME}}<br><span class="muted">{{CODE}}</span><br><a onclick="openPass()" style="color:#9aa0a4;cursor:pointer;text-decoration:underline">Change password</a> &middot; <a onclick="signOut()" style="color:#9aa0a4;cursor:pointer;text-decoration:underline">Sign out</a></div></aside><div class="main"><header class="top"><button class="burger" onclick="toggleSide()">&#9776;</button><div class="welcome">Welcome back, <b>{{NAME}}</b></div><div class="who">{{NAME}}</div></header><div class="actions"><button class="act" onclick="openAddLead()">+ Add Lead</button><button class="act" onclick="openNewAccount()">+ New Account</button><button class="act" onclick="openQuick()">+ Quick Declare</button><button class="act" onclick="openAssign('top')">+ New task</button></div><div class="attstrip" id="attstrip"></div><div class="content"><section id="sec-clients" class="sec"><div class="cbar"><input id="csearch" class="csearch" type="text" autocomplete="off" oninput="onSearch()" placeholder="Search clients by name or code..."><span id="ccount" class="ccount"></span></div><!--CLIENTS--><div id="otherResults" class="otherwrap"></div></section><section id="sec-tasks" class="sec" hidden><div class="subbar"><button id="tv-open" class="sb active" onclick="taskView('open')">To do</button><button id="tv-done" class="sb" onclick="taskView('done')">Completed</button></div><div id="taskwrap"></div><div id="donewrap" hidden></div></section><section id="sec-activity" class="sec" hidden><h3 class="secttl">Recent activity</h3><div class="subbar" id="actTabs"><button id="av-all" class="sb active" onclick="actView('all')">All</button><button id="av-notes" class="sb" onclick="actView('notes')">Notes</button><button id="av-tasks" class="sb" onclick="actView('tasks')">Follow-ups / Tasks</button><button id="av-sales" class="sb" onclick="actView('sales')">Sales</button></div><div class="datebar"><span class="dquick"><button class="sb" onclick="actQuick('today')">Today</button><button class="sb" onclick="actQuick('7')">7 days</button><button class="sb" onclick="actQuick('30')">30 days</button><button class="sb" onclick="actQuick('all')">All</button></span><label class="dlab">From <input id="actFrom" type="date" class="dinput" onchange="actDate()"></label><label class="dlab">To <input id="actTo" type="date" class="dinput" onchange="actDate()"></label></div><div id="actwrap"><p class="muted">Loading...</p></div></section><section id="sec-attendance" class="sec" hidden><h3 class="secttl">Attendance history</h3><div id="atthist"><p class="muted">Loading...</p></div></section><section id="sec-kra" class="sec" hidden><h3 class="secttl">My KRA</h3><div id="krawrap"><p class="muted">Loading...</p></div></section><section id="sec-approvals" class="sec" hidden><div class="subbar"><button id="av-pend" class="sb active" onclick="apprView('pending')">Pending</button><button id="av-appr" class="sb" onclick="apprView('approved')">Approved</button></div><div id="apprwrap"><p class="muted">Loading...</p></div><div id="apprdonewrap" hidden></div></section><section id="sec-leads" class="sec" hidden><div class="subbar"><button id="lv-active" class="sb active" onclick="leadView('active')">Active</button><button id="lv-hist" class="sb" onclick="leadView('hist')">History</button></div><div id="leadwrap"></div><div id="leadhist" hidden></div></section><section id="sec-employees" class="sec" hidden><div id="emp-list"><div style="margin:4px 0 14px"><button class="act" onclick="openEmployee(null)">+ Add employee</button></div><div id="empwrap"><p class="muted">Loading...</p></div></div><div id="emp-profile" hidden><a class="backlink" onclick="closeProfile()">&larr; All employees</a><div class="profhead"><div><h3 id="pfName" class="secttl" style="margin:4px 0 2px"></h3><div id="pfMeta" class="muted"></div></div><button class="act" onclick="editProfile()">Edit details</button></div><div class="subbar"><button id="pt-kra" class="sb active" onclick="profileTab('kra')">KRA</button><button id="pt-sales" class="sb" onclick="profileTab('sales')">Sales</button><button id="pt-activity" class="sb" onclick="profileTab('activity')">Activity</button></div><div id="pf-kra"><p class="muted">Loading...</p></div><div id="pf-sales" hidden><p class="muted">Coming next.</p></div><div id="pf-activity" hidden><p class="muted">Coming next.</p></div></div></section><section id="sec-taskcentre" class="sec" hidden><div style="margin:4px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="act" onclick="openAssign('tc')">+ Assign task</button><input id="tcSearch" class="tcsearch" type="text" placeholder="Search task or client…" oninput="tcSearch()"></div><div class="subbar"><button id="tcv-person" class="sb active" onclick="tcView('person')">By person</button><button id="tcv-status" class="sb" onclick="tcView('status')">By status</button></div><div id="tcwrap"><p class="muted">Loading...</p></div></section><section id="sec-campaigns" class="sec" hidden><div id="cmp-list"><div id="cmpNewRow" style="margin:4px 0 12px"><button class="act" onclick="openNewCampaign()">+ New campaign</button></div><div id="cmpwrap"><p class="muted">Loading...</p></div></div><div id="cmp-detail" hidden><a class="backlink" onclick="closeCampaignDetail()">&larr; All campaigns</a><h3 id="cmpTitle" class="secttl" style="margin:6px 0 2px"></h3><div id="cmpMeta" class="muted" style="margin-bottom:12px"></div><div id="cmpMembers"><p class="muted">Loading...</p></div></div></section></div></div></div>
+  <div id="overlay" onclick="closeNotes()"></div>
+  <div id="drawer">
+    <div class="dhead"><span id="dtitle">Client</span><button class="dx" onclick="closeNotes()">&times;</button></div>
+    <div class="dbody">
+      <div id="ddetail"></div>
+      <div class="nhead">Activity</div>
+      <div id="dnotes">Loading...</div>
+    </div>
+    <div class="dadd">
+      <div class="modetabs">
+        <button id="tabNote" class="mtab active" onclick="setMode('note')">Log activity</button>
+        <button id="tabSale" class="mtab" onclick="setMode('sale')">Declare sale</button>
+      </div>
+
+      <div id="noteForm">
+        <div class="famwrap">
+          <div class="fam">
+            <div class="famhead">&#9312; Record &middot; what happened</div>
+            <button type="button" id="kNote" class="kind active" onclick="setKind('note')">Note</button>
+          </div>
+          <div class="fam">
+            <div class="famhead">&#9313; Action &middot; what to do</div>
+            <div class="famrow">
+              <button type="button" id="kFollow" class="kind" onclick="setKind('followup')">Follow-up</button>
+              <button type="button" id="kTask" class="kind" onclick="setKind('task')">Task</button>
+            </div>
+          </div>
+        </div>
+        <textarea id="dtext" rows="2" placeholder="What happened with the client..."></textarea>
+        <div id="chanRow" class="chanrow">
+          <span class="chanlbl">Channel</span>
+          <label class="chanopt"><input type="radio" name="chan" value="" checked> &mdash;</label>
+          <label class="chanopt"><input type="radio" name="chan" value="Call"> Call</label>
+          <label class="chanopt"><input type="radio" name="chan" value="Meeting"> Meeting</label>
+          <label class="chanopt"><input type="radio" name="chan" value="Message"> Message</label>
+        </div>
+        <div id="dueRow" style="display:none">
+          <label class="slabel">Due date <span class="muted">&middot; time optional</span></label>
+          <div class="duegrid">
+            <input id="ddue" class="dfield" type="date">
+            <input id="dduetime" class="dfield" type="time">
+          </div>
+        </div>
+        <div id="asgRow" style="display:none">
+          <label class="slabel">Assign to</label>
+          <select id="dassignee" class="dfield"><!--ROSTER_OPTS--></select>
+        </div>
+        <button id="dsave" class="primary" onclick="addEntry()">Add entry</button>
+      </div>
+
+      <div id="saleForm" style="display:none">
+        <div class="autoline" id="saleAuto"></div>
+        <div class="two">
+          <div>
+            <label class="slabel">Asset class</label>
+            <select id="sAsset" class="dfield" onchange="assetChanged()"><option>Mutual Fund</option><option>Equity</option><option>Derivatives</option><option>PMS</option><option>AIF</option><option>Bonds / Debt</option><option>Structured product</option><option>Insurance</option></select>
+          </div>
+          <div>
+            <label class="slabel">Mode</label>
+            <select id="sMode" class="dfield" onchange="modeChanged()"></select>
+          </div>
+        </div>
+        <label class="slabel">Scheme / product name</label>
+        <input id="sScheme" class="dfield" type="text" placeholder="e.g. HDFC Manufacturing Fund">
+        <div class="two">
+          <div>
+            <label class="slabel" id="sAmtLabel">Amount</label>
+            <input id="sAmount" class="dfield" type="number" min="0" step="1" placeholder="0">
+          </div>
+          <div id="sFreqBox" style="display:none">
+            <label class="slabel">Frequency</label>
+            <select id="sFreq" class="dfield"><option>Monthly</option><option>Weekly</option><option>Quarterly</option><option>Daily</option></select>
+          </div>
+        </div>
+        <div class="annual" id="sAnnual"></div>
+        <div id="sNewBox" style="display:none">
+          <label class="slabel" id="sNewLabel">How much of this is new money?</label>
+          <input id="sNewAmount" class="dfield" type="number" min="0" step="1" placeholder="0">
+          <div class="annual" id="sNewHint"></div>
+        </div>
+        <label class="slabel">Date of investment (when processed)</label>
+        <input id="sDate" class="dfield" type="date">
+        <label class="slabel">Folio / account no. (optional)</label>
+        <input id="sFolio" class="dfield" type="text" placeholder="Leave blank if not applicable">
+        <label class="tcheck"><input type="checkbox" id="sNew"> New client / first investment</label>
+        <input id="sRemarks" class="dfield" type="text" placeholder="Remarks (optional)">
+        <button id="sSave" class="primary" onclick="addSale()">Declare sale</button>
+      </div>
+    </div>
+  </div>
+  <div id="toverlay" onclick="closeTask()"></div>
+  <div id="tdrawer">
+    <div class="dhead"><span id="ttitle">Task</span><button class="dx" onclick="closeTask()">&times;</button></div>
+    <div class="tmeta-area"><div id="ttask">Loading...</div></div>
+    <div id="tthread" class="dnotes">Loading...</div>
+    <div class="dadd">
+      <textarea id="tupdate" rows="2" placeholder="Write an update on this task..."></textarea>
+      <label class="slabel">Set status to</label>
+      <select id="tstatus" class="dfield"><option value="Open">Not started</option><option value="In progress">In progress</option><option value="Done">Completed</option></select>
+      <button id="tpost" class="primary" onclick="postUpdate()">Post update</button>
+    </div>
+  </div><div id="noverlay" onclick="closeNewAccount()"></div><div id="ndrawer"><div class="dhead"><span>New client account opening</span><button class="dx" onclick="closeNewAccount()">&times;</button></div><div class="dbody"><div class="autoline">Recorded under your name. Admin approves it afterwards.</div><label class="slabel">Client code *</label><input id="nCode" class="dfield" type="text" placeholder="As given by the broker"><label class="slabel">Client name *</label><input id="nName" class="dfield" type="text" placeholder="Full name as per the account"><label class="slabel">PAN</label><input id="nPan" class="dfield" type="text" placeholder="Strongly recommended — links the client across platforms"><label class="slabel">Platform *</label><select id="nPlatform" class="dfield"><option>Motilal Oswal</option><option>Bahubali</option><option>DIC mutual fund</option></select><div class="two"><div><label class="slabel">Advisor (who services)</label><select id="nAdvisor" class="dfield"><!--ROSTER_OPTS--></select></div><div><label class="slabel">Acquirer (who brought)</label><select id="nAcquirer" class="dfield"><!--ROSTER_OPTS--></select></div></div><label class="slabel">Date of account opening</label><input id="nDate" class="dfield" type="date"><label class="slabel">How did you get in touch?</label><select id="nLead" class="dfield"><option>Personal contact</option><option>Reference</option><option>Referral associate</option><option>Walk-in</option><option>Digital</option><option>Other</option></select><input id="nRefBy" class="dfield" type="text" placeholder="Referred by (optional)"><input id="nRemarks" class="dfield" type="text" placeholder="Remarks (optional)"><p class="sub">Declare the first investment as a sale once the client appears in your list.</p><button id="nSave" class="primary" onclick="submitNewAccount()">Declare account opening</button></div></div>
+  <div id="aoverlay" onclick="closeAddLead()"></div>
+  <div id="adrawer">
+    <div class="dhead"><span>Add a lead</span><button class="dx" onclick="closeAddLead()">&times;</button></div>
+    <div class="dbody">
+      <label class="slabel">Name *</label>
+      <input id="aName" class="dfield" type="text" placeholder="Prospect name">
+      <label class="slabel">Mobile</label>
+      <input id="aMobile" class="dfield" type="text">
+      <label class="slabel">Email</label>
+      <input id="aEmail" class="dfield" type="text">
+      <label class="slabel">Source</label>
+      <select id="aSource" class="dfield"><option>Personal contact</option><option>Reference</option><option>Referral associate</option><option>Walk-in</option><option>Digital</option><option>Other</option></select>
+      <label class="slabel">Interested in</label>
+      <input id="aInterest" class="dfield" type="text" placeholder="e.g. SIP, IAP, equity account">
+      <input id="aRemarks" class="dfield" type="text" placeholder="Remarks (optional)">
+      <button id="aSave" class="primary" onclick="submitLead()">Add lead</button>
+    </div>
+  </div>
+  <div id="qoverlay" onclick="closeQuick()"></div>
+  <div id="qdrawer">
+    <div class="dhead"><span>Quick declare</span><button class="dx" onclick="closeQuick()">&times;</button></div>
+    <div class="dbody">
+      <p class="muted">Enter a client code to open that client, then add a note or declare a sale.</p>
+      <label class="slabel">Client code</label>
+      <input id="qCode" class="dfield" type="text" placeholder="e.g. FCD279">
+      <button class="primary" onclick="submitQuick()">Open client</button>
+    </div>
+  </div>
+  <div id="apoverlay" onclick="closeApproval()"></div>
+  <div id="apdrawer">
+    <div class="dhead"><span id="aptitle">Approve sale</span><button class="dx" onclick="closeApproval()">&times;</button></div>
+    <div class="dbody">
+      <div id="apdetail"></div>
+      <div id="apcontrols"></div>
+      <label class="slabel">Note (optional)</label>
+      <textarea id="apNote" rows="2" placeholder="Reason for override / any note..."></textarea>
+      <button class="primary" id="apApprove" onclick="doApprove()">Approve</button>
+      <button class="newsale" style="margin-top:8px" onclick="doReject()">Reject</button>
+    </div>
+  </div>
+  <div id="eoverlay" onclick="closeEmployee()"></div>
+  <div id="edrawer">
+    <div class="dhead"><span id="etitle">Employee</span><button class="dx" onclick="closeEmployee()">&times;</button></div>
+    <div class="dbody">
+      <label class="slabel">Advisor ID</label>
+      <input id="eId" class="dfield" type="text" placeholder="e.g. fc36">
+      <label class="slabel">Name</label>
+      <input id="eName" class="dfield" type="text">
+      <label class="slabel">Email</label>
+      <input id="eEmail" class="dfield" type="text">
+      <label class="slabel">Role <span class="muted">(should match a KRA Settings role)</span></label>
+      <input id="eRole" class="dfield" type="text" list="eRoleList" autocomplete="off">
+      <datalist id="eRoleList"></datalist>
+      <label class="slabel">Monthly salary (&#8377;)</label>
+      <input id="eSalary" class="dfield" type="number">
+      <label class="slabel">Admin access</label>
+      <select id="eAdmin" class="dfield"><option value="no">No</option><option value="yes">Yes</option></select>
+      <div id="eLinkRow" style="display:none;margin-top:10px"><label class="slabel">Private login link</label><input id="eLink" class="dfield" type="text" readonly onclick="this.select()"></div>
+      <div id="eMsg" class="muted" style="margin:8px 0"></div>
+      <button class="primary" id="eSave" onclick="saveEmployeeForm()">Save</button>
+    </div>
+  </div>
+  <div id="taoverlay" onclick="closeAssign()"></div>
+  <div id="tadrawer">
+    <div class="dhead"><span>Assign task</span><button class="dx" onclick="closeAssign()">&times;</button></div>
+    <div class="dbody">
+      <label class="slabel">Task</label>
+      <textarea id="taText" class="dfield" rows="2" placeholder="What needs doing?"></textarea>
+      <label class="slabel">Assign to</label>
+      <select id="taAssignee" class="dfield"></select>
+      <label class="slabel">Priority</label>
+      <select id="taPriority" class="dfield"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select>
+      <label class="slabel">Due date <span class="muted">(optional)</span></label>
+      <input id="taDue" class="dfield" type="date">
+      <label class="slabel">Client code <span class="muted">(optional — blank = general task)</span></label>
+      <input id="taClient" class="dfield" type="text" placeholder="e.g. FCD279">
+      <div id="taMsg" class="muted" style="margin:8px 0"></div>
+      <button class="primary" id="taSave" onclick="submitAssign()">Create &amp; assign</button>
+    </div>
+  </div>
+  <div id="coverlay" onclick="closeCampaign()"></div>
+  <div id="cdrawer">
+    <div class="dhead"><span>New campaign</span><button class="dx" onclick="closeCampaign()">&times;</button></div>
+    <div class="dbody">
+      <label class="slabel">Campaign name</label>
+      <input id="cName" class="dfield" type="text" placeholder="e.g. BeyondIRR onboarding">
+      <label class="slabel">Client codes</label>
+      <div class="muted" style="margin:0 0 6px">Paste the client codes — one per line, or separated by commas. Codes may contain spaces (e.g. MF clients). Each one is matched to its advisor automatically.</div>
+      <textarea id="cCodes" class="dfield" rows="7" placeholder="FCD279, FCD312, FCD450"></textarea>
+      <div id="cMsg" class="muted" style="margin:8px 0"></div>
+      <button class="primary" id="cSave" onclick="submitCampaign()">Create campaign</button>
+    </div>
+  </div>
+  <div id="moverlay" onclick="closeMember()"></div>
+  <div id="mdrawer">
+    <div class="dhead"><span>Log outcome</span><button class="dx" onclick="closeMember()">&times;</button></div>
+    <div class="dbody">
+      <div id="mWho" style="font-weight:600;margin-bottom:10px"></div>
+      <label class="slabel">Outcome</label>
+      <select id="mOutcome" class="dfield"><option value="Pending">Pending</option><option value="Success">Success</option><option value="Follow-up">Follow-up</option><option value="Not interested">Not interested</option></select>
+      <label class="slabel">Note <span class="muted">(what happened — optional)</span></label>
+      <textarea id="mNote" class="dfield" rows="4" placeholder="e.g. Spoke to client, will review and revert next week"></textarea>
+      <div id="mMsg" class="muted" style="margin:8px 0"></div>
+      <button class="primary" id="mSave" onclick="submitMember()">Save</button>
+    </div>
+  </div>
+  <script>
+// The Apps Script bridge, answered by this server: google.script.run.withSuccessHandler(ok).withFailureHandler(no).name(TOKEN, ...)
+(function(){
+  function runner(ok,no){ return new Proxy({}, { get:function(_, name){
+    if(name==="withSuccessHandler") return function(f){ return runner(f,no); };
+    if(name==="withFailureHandler") return function(f){ return runner(ok,f); };
+    if(name==="withUserObject") return function(){ return runner(ok,no); };
+    return function(){ var args=[].slice.call(arguments,1);
+      fetch("/api/panel/"+name+(window.VIEW_AS?"?as="+encodeURIComponent(window.VIEW_AS):""),{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({args:args})})
+        .then(function(r){ if(r.status===401){ location.href="/"; return new Promise(function(){}); } return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||"The server did not answer"); return j; }); })
+        .then(function(j){ if(ok) ok(j); }, function(e){ if(no) no(e); });
+    };
+  } }); }
+  window.google={script:{run:runner(null,null)}};
+})();
+</script><script>
+    var TOKEN = ""; window.VIEW_AS = /*VIEW_AS*/"";
+    var TASKS = /*TASKS*/[];
+    var ASSETS = {"Mutual Fund":["Lumpsum","SIP","Additional purchase","Switch","STP","SWP"],"Equity":["Margin increase","Fresh purchase","Delivery"],"Derivatives":["Margin increase","New position"],"PMS":["Fresh","Top-up"],"AIF":["Fresh","Top-up"],"Bonds / Debt":["Purchase"],"Structured product":["Fresh","Top-up"],"Insurance":["New policy","Renewal"]};
+    var SIPMODES = ["SIP","STP","SWP"];
+    var NEWMONEY_ASSETS = ["Mutual Fund","PMS","AIF","Structured product","Bonds / Debt"];
+    var NEWMONEY_MODES = ["Margin increase"];
+    var SIPFREQ = {"Monthly":12,"Weekly":52,"Quarterly":4,"Daily":250};
+    var PRODUCTS = /*PRODUCTS*/[];
+    var LEADS = /*LEADS*/[];
+    var ATT = /*ATT*/null;
+    var IS_ADMIN = /*IS_ADMIN*/false;
+    var APPR = [];
+    var APCUR = null;
+    var PLATFORMS = ["Motilal Oswal","Bahubali","DIC mutual fund"];
+    var ROSTER = /*ROSTER*/[];
+    var CURRENT = null, TCUR = null, CVIEW = null, IS_LEAD = false, CURRENT_LEAD = null;
+    var CUR_KIND = "note", ACTIONS = [], PRESET_STATUS = "";
+    function esc(s){ s=String(s); return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function stClass(s){ s=(s||"").toLowerCase(); if(s==="done"||s==="completed") return "st-done"; if(s==="in progress") return "st-prog"; if(s==="open") return "st-open"; return ""; }
+    function stChip(s){ return s ? "<span class='chip "+stClass(s)+"'>"+esc(stLabel(s))+"</span>" : ""; }
+
+     
+    function dueBadge(cls, label, time){
+      if(cls==="overdue")  return "<span class='due due-over'>Overdue"+(label?" &middot; "+esc(label):"")+"</span>";
+      if(cls==="today")    return "<span class='due due-today'>Due today"+(time?" &middot; "+esc(time):"")+"</span>";
+      if(cls==="upcoming") return "<span class='due due-up'>Due "+esc(label)+"</span>";
+      return "<span class='due due-none'>No date</span>";
+    }
+    function actionRow(a){
+      var isTask = (a.kind==="Task");
+      var kindChip = "<span class='chip "+(isTask?"k-task":"k-follow")+"'>"+esc(a.kind)+"</span>";
+      var who = a.code ? (esc(a.client)+" ("+esc(a.code)+")") : "<span class='muted'>No client</span>";
+      var st  = isTask ? (" "+stChip(a.status)) : "";
+      var btns = isTask
+        ? "<button class='taskopen' data-eid='"+esc(a.eid)+"'>Update</button><button class='taskcomplete' data-eid='"+esc(a.eid)+"'>Done</button>"
+        : "<button class='taskdone' data-eid='"+esc(a.eid)+"'>Done</button>";
+      return "<div class='task'><div class='tinfo'><div class='ttext'>"+esc(a.note)+"</div>"
+        + "<div class='tmeta'>"+kindChip+" "+who+st+" &middot; "+dueBadge(a.dueCls,a.due,a.dueTime)+"</div></div>"
+        + "<div class='tbtns'>"+btns+"</div></div>";
+    }
+    function renderActions(list){
+      ACTIONS = list || [];
+      var box = document.getElementById("taskwrap");
+      if(!box) return;
+      if(!ACTIONS.length){ box.innerHTML="<h2>Productivity Suite</h2><p class='muted'>Nothing to do yet. Add a follow-up or task from any client.</p>"; return; }
+      var groups = {overdue:[],today:[],upcoming:[],none:[]};
+      for(var i=0;i<ACTIONS.length;i++){ (groups[ACTIONS[i].dueCls]||groups.none).push(ACTIONS[i]); }
+      var titles = {overdue:"Overdue",today:"Due today",upcoming:"Upcoming",none:"No date"};
+      var order = ["overdue","today","upcoming","none"];
+      var h = "<h2>Productivity Suite</h2><p class='sub'>"+ACTIONS.length+" open item"+(ACTIONS.length===1?"":"s")+"</p>";
+      for(var g=0;g<order.length;g++){
+        var key=order[g], arr=groups[key];
+        if(!arr.length) continue;
+        h += "<div class='agrp agrp-"+key+"'>"+titles[key]+" &middot; "+arr.length+"</div>";
+        for(var j=0;j<arr.length;j++) h += actionRow(arr[j]);
+      }
+      box.innerHTML = h;
+    }
+    function loadActions(){
+      google.script.run.withSuccessHandler(function(res){
+        if(!res||res.error) return;
+        renderActions(res.actions||[]);
+      }).withFailureHandler(function(){}).getMyActionsClient(TOKEN);
+    }
+     
+    function renderTasks(list){ loadActions(); }
+
+     
+    function setKind(k){
+      CUR_KIND = k;
+      var map = {note:"kNote", followup:"kFollow", task:"kTask"};
+      for(var kk in map){ var el=document.getElementById(map[kk]); if(el) el.classList.toggle("active", kk===k); }
+      var cr=document.getElementById("chanRow"); if(cr) cr.style.display = (k==="note")?"flex":"none";
+      var dr=document.getElementById("dueRow");  if(dr) dr.style.display = (k==="note")?"none":"block";
+      var ar=document.getElementById("asgRow");  if(ar) ar.style.display = (k==="task")?"block":"none";
+      var ta=document.getElementById("dtext");
+      if(ta) ta.placeholder = (k==="note") ? "What happened with the client..." : (k==="followup") ? "Remind me to..." : "Task to be done...";
+      var sv=document.getElementById("dsave");
+      if(sv) sv.textContent = (k==="note") ? "Add note" : (k==="followup") ? "Add follow-up" : "Add task";
+    }
+    function resetEntryForm(){
+      var t=document.getElementById("dtext"); if(t) t.value="";
+      var d=document.getElementById("ddue");  if(d) d.value="";
+      var tm=document.getElementById("dduetime"); if(tm) tm.value="";
+      var ch=document.querySelector('input[name=chan][value=""]'); if(ch) ch.checked=true;
+      setKind("note");
+    }
+     
+    function stLabel(s){ s=(s||"").toLowerCase(); if(s==="open")return "Not started"; if(s==="done")return "Completed"; if(s==="in progress")return "In progress"; return s; }
+
+    function openNewAccount(){
+      document.getElementById("nCode").value = "";
+      document.getElementById("nName").value = "";
+      document.getElementById("nPan").value = "";
+      document.getElementById("nRefBy").value = "";
+      document.getElementById("nRemarks").value = "";
+      var d = new Date();
+      document.getElementById("nDate").value =
+        d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+      document.getElementById("noverlay").style.display = "block";
+      document.getElementById("ndrawer").classList.add("open");
+    }
+    function closeNewAccount(){
+      document.getElementById("noverlay").style.display = "none";
+      document.getElementById("ndrawer").classList.remove("open");
+    }
+    function submitNewAccount(){
+      var payload = {
+        code:       document.getElementById("nCode").value,
+        name:       document.getElementById("nName").value,
+        pan:        document.getElementById("nPan").value,
+        platform:   document.getElementById("nPlatform").value,
+        advisorId:  document.getElementById("nAdvisor").value,
+        acquirerId: document.getElementById("nAcquirer").value,
+        opened:     document.getElementById("nDate").value,
+        leadSource: document.getElementById("nLead").value,
+        referredBy: document.getElementById("nRefBy").value,
+        remarks:    document.getElementById("nRemarks").value
+      };
+      if(!payload.code.trim()){ alert("Client code is required."); return; }
+      if(!payload.name.trim()){ alert("Client name is required."); return; }
+      var b=document.getElementById("nSave"); b.disabled=true; b.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Declare account opening";
+        if(!res||res.error){
+          var msgs = {
+            exists_bulk: "That client code already exists in your data — open the client from your list instead.",
+            exists_new:  "That client code has already been declared.",
+            code: "Client code is required.", name: "Client name is required.",
+            platform: "Please choose a platform."
+          };
+          alert(msgs[res && res.error] || "Could not save. Please try again.");
+          return;
+        }
+        alert("Account opening declared. The client is now in your list.");
+        location.reload();
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Declare account opening"; alert("Could not save. Please try again."); })
+        .saveNewAccount(TOKEN, payload);
+    }
+
+    function openClient(code, name){
+      IS_LEAD = false; CURRENT_LEAD = null;
+      var ts=document.getElementById("tabSale"); if(ts) ts.style.display="";
+      CURRENT = code;
+      document.getElementById("dtitle").textContent = name + "  -  " + code;
+      resetEntryForm();
+      setMode("note");
+      resetSaleForm();
+      document.getElementById("ddetail").innerHTML = "Loading...";
+      document.getElementById("dnotes").innerHTML = "";
+      document.getElementById("overlay").style.display = "block";
+      document.getElementById("drawer").classList.add("open");
+      google.script.run.withSuccessHandler(renderClient).withFailureHandler(showErr).getClientView(TOKEN, code);
+    }
+    function renderClient(res){
+      if(!res || res.error){ document.getElementById("ddetail").innerHTML="<p class='muted'>Could not load client.</p>"; return; }
+      CVIEW = res;
+      var d="";
+      if(res.restricted){
+        d+="<div class='notyours'>&#9888; Not in your list. You can still add a note or declare a sale, but client details and past activity are hidden.</div>";
+      }
+      d+="<div class='detail'>";
+      for(var i=0;i<res.fields.length;i++){ d+="<div class='drow'><span class='dk'>"+esc(res.fields[i].label)+"</span><span class='dv'>"+esc(res.fields[i].value)+"</span></div>"; }
+      d+="</div>";
+      document.getElementById("ddetail").innerHTML = d;
+      document.getElementById("saleAuto").innerHTML = res.restricted
+        ? ("<b>Not your client</b> &middot; "+esc(res.clientName||CURRENT)+" ("+esc(CURRENT)+")")
+        : ("Recorded as <b>"+esc(res.relationship||"-")+"</b> &middot; <b>"+esc(res.platform||"-")+"</b> &middot; "+esc(res.clientName||CURRENT)+" ("+esc(CURRENT)+")");
+      if(res.restricted){
+        document.getElementById("dnotes").innerHTML = "<p class='muted'>Activity is hidden for clients outside your list.</p>";
+      } else {
+        showActivity(res.notes||[], res.sales||[]);
+      }
+    }
+
+    function showActivity(notes, sales){
+      var box = document.getElementById("dnotes");
+      var h = "";
+      for(var s=0;s<sales.length;s++){
+        var v=sales[s];
+        var amt = v.freq ? (v.amount+" "+esc(v.freq)+"  &middot;  "+v.annual+"/yr") : v.amount;
+        h += "<div class='note issale'><div class='nmeta'><span class='chip sale'>Sale</span> "
+           + "<span class='chip'>"+esc(v.status)+"</span> "+esc(v.by)+" &middot; "+esc(v.invDate)+"</div>"
+           + "<div class='ntext'><b>"+esc(v.asset)+" &middot; "+esc(v.mode)+"</b>"
+           + (v.scheme? " &mdash; "+esc(v.scheme):"") + "<br>&#8377; "+amt
+           + "<span class='muted'>  &middot; "+esc(v.platform)+"</span></div></div>";
+      }
+      for(var i=0;i<notes.length;i++){
+        var n=notes[i];
+        var chan = n.channel ? " <span class='chip'>"+esc(n.channel)+"</span>" : "";
+        var tag = n.isTask ? "<span class='chip task'>Task &rarr; "+esc(n.assignee)+(n.status?(" &middot; "+esc(stLabel(n.status))):"")+"</span>" : "";
+        var dueTxt = n.due ? " &middot; <span class='muted'>Due "+esc(n.due)+"</span>" : "";
+        h += "<div class='note"+(n.isTask?" istask":"")+"'><div class='nmeta'><span class='chip'>"+esc(n.type)+"</span>"+chan+" "+tag+" "+esc(n.author)+" &middot; "+esc(n.ts)+dueTxt+"</div><div class='ntext'>"+esc(n.note)+"</div></div>";
+      }
+      box.innerHTML = h || "<p class='muted'>No entries yet. Add the first one below.</p>";
+    }
+
+    function showNotes(res){
+      if(!res || res.error){ document.getElementById("dnotes").innerHTML="<p class='muted'>Could not load notes.</p>"; return; }
+      showActivity(res.notes||[], (CVIEW&&CVIEW.sales)||[]);
+      if(CVIEW) CVIEW.notes = res.notes||[];
+    }
+
+     
+    function setMode(m){
+      var isSale = (m === "sale");
+      document.getElementById("noteForm").style.display = isSale ? "none" : "block";
+      document.getElementById("saleForm").style.display = isSale ? "block" : "none";
+      document.getElementById("tabNote").className = "mtab" + (isSale ? "" : " active");
+      document.getElementById("tabSale").className = "mtab" + (isSale ? " active" : "");
+    }
+    function resetSaleForm(){
+      document.getElementById("sScheme").value = "";
+      document.getElementById("sAmount").value = "";
+      var nb=document.getElementById("sNewAmount"); if(nb){ nb.value=""; nb.dataset.touched=""; }
+      var nbox=document.getElementById("sNewBox"); if(nbox) nbox.style.display="none";
+      document.getElementById("sFolio").value = "";
+      document.getElementById("sRemarks").value = "";
+      document.getElementById("sNew").checked = false;
+      var d = new Date();
+      document.getElementById("sDate").value =
+        d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+      assetChanged();
+    }
+    function isRec(m){ return ["sip","stp","swp"].indexOf(String(m||"").toLowerCase())!==-1; }
+    function splitProd(){ var v=(document.getElementById("sAsset").value||"").split("||"); return {group:v[0]||"", sub:v[1]||""}; }
+    function curNewHead(){
+      var gs=splitProd(); var m=document.getElementById("sMode").value;
+      for(var i=0;i<PRODUCTS.length;i++){
+        if(PRODUCTS[i].group===gs.group && PRODUCTS[i].sub===gs.sub){
+          var pm=String(PRODUCTS[i].mode||"-");
+          if(pm===m || pm==="-" || pm==="") return String(PRODUCTS[i].newHead||"").toLowerCase();
+        }
+      }
+      return "";
+    }
+    function buildProductDropdown(){
+      var sel=document.getElementById("sAsset"); if(!sel) return;
+      sel.innerHTML="";
+      var groups=[], byGroup={};
+      for(var i=0;i<PRODUCTS.length;i++){
+        var g=PRODUCTS[i].group, sb=PRODUCTS[i].sub;
+        if(!byGroup[g]){ byGroup[g]=[]; groups.push(g); }
+        if(byGroup[g].indexOf(sb)===-1) byGroup[g].push(sb);
+      }
+      for(var gi=0;gi<groups.length;gi++){
+        var og=document.createElement("optgroup"); og.label=groups[gi];
+        var subs=byGroup[groups[gi]];
+        for(var si=0;si<subs.length;si++){
+          var o=document.createElement("option");
+          o.value=groups[gi]+"||"+subs[si]; o.text=subs[si];
+          og.appendChild(o);
+        }
+        sel.appendChild(og);
+      }
+      assetChanged();
+    }
+    function assetChanged(){
+      var gs=splitProd();
+      var sel=document.getElementById("sMode"); sel.innerHTML="";
+      var modes=[];
+      for(var i=0;i<PRODUCTS.length;i++) if(PRODUCTS[i].group===gs.group && PRODUCTS[i].sub===gs.sub){
+        var m=String(PRODUCTS[i].mode||"-"); if(modes.indexOf(m)===-1) modes.push(m);
+      }
+      if(!modes.length) modes=["-"];
+      for(var j=0;j<modes.length;j++){ var o=document.createElement("option"); o.text=modes[j]; sel.add(o); }
+      modeChanged();
+    }
+    function modeChanged(){
+      var m = document.getElementById("sMode").value;
+      var a = document.getElementById("sAsset").value;
+      var rec = isRec(m);
+      document.getElementById("sFreqBox").style.display = rec ? "block" : "none";
+      document.getElementById("sAmtLabel").textContent = rec ? "Instalment amount" : "Amount";
+      var asksNew = rec || curNewHead() === "new aum" || curNewHead() === "derivative margin";
+      document.getElementById("sNewBox").style.display = asksNew ? "block" : "none";
+      document.getElementById("sNewLabel").textContent = rec
+        ? "How much of this instalment is NEW SIP? (rest is a switch)"
+        : (curNewHead() === "derivative margin"
+            ? "How much of this is NEW margin?"
+            : "How much of this is NEW money? (rest is old money moving)");
+      var nf=document.getElementById("sNewAmount"); if(nf) nf.dataset.touched="";
+      prefillNew();
+      updateAnnual();
+    }
+    
+    function prefillNew(){
+      var amt = parseFloat(document.getElementById("sAmount").value) || 0;
+      var nf = document.getElementById("sNewAmount");
+      if(nf.value === "" || !nf.dataset.touched) nf.value = amt || "";
+      newHint();
+    }
+    function newHint(){
+      var nf = document.getElementById("sNewAmount");
+      var newv = parseFloat(nf.value) || 0;
+      var hint = document.getElementById("sNewHint");
+      var m = document.getElementById("sMode").value;
+      if(SIPMODES.indexOf(m) !== -1 && newv>0){
+        var f=document.getElementById("sFreq").value, mult=SIPFREQ[f]||12;
+        hint.innerHTML = "New SIP annualised: <b>&#8377; "+Math.round(newv*mult).toLocaleString("en-IN")+"</b>";
+      } else hint.innerHTML="";
+    }
+    function updateAnnual(){
+      var m = document.getElementById("sMode").value;
+      var rec = isRec(m);
+      var box = document.getElementById("sAnnual");
+      var amt = parseFloat(document.getElementById("sAmount").value);
+      if(!rec || !amt){ box.innerHTML=""; return; }
+      var f = document.getElementById("sFreq").value;
+      var mult = SIPFREQ[f] || 12;
+      box.innerHTML = "Annualised value: <b>&#8377; " + Math.round(amt*mult).toLocaleString("en-IN") + "</b>";
+    }
+    function addSale(){
+      var payload = {
+        group:    (document.getElementById("sAsset").value||"").split("||")[0]||"",
+        sub:      (document.getElementById("sAsset").value||"").split("||")[1]||"",
+        mode:     document.getElementById("sMode").value,
+        scheme:   document.getElementById("sScheme").value,
+        amount:   document.getElementById("sAmount").value,
+        newAmount: (document.getElementById("sNewAmount")||{}).value || "",
+        freq:     document.getElementById("sFreq").value,
+        invDate:  document.getElementById("sDate").value,
+        folio:    document.getElementById("sFolio").value,
+        newClient: document.getElementById("sNew").checked,
+        remarks:  document.getElementById("sRemarks").value
+      };
+      if(!payload.amount || parseFloat(payload.amount) <= 0){ alert("Please enter an amount."); return; }
+      var b=document.getElementById("sSave"); b.disabled=true; b.textContent="Saving...";
+
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Declare sale";
+        if(!res||res.error){ alert("Could not save the sale ("+((res&&res.error)||"error")+"). Please check the fields."); return; }
+        if(CVIEW && CVIEW.restricted){
+          document.getElementById("dnotes").innerHTML = "<p class='muted'>&#10003; Sale submitted &mdash; it will appear in approvals. Activity stays hidden for clients outside your list.</p>";
+        } else {
+          if(CVIEW) CVIEW.sales = res.sales||[];
+          showActivity((CVIEW&&CVIEW.notes)||[], res.sales||[]);
+        }
+        resetSaleForm();
+        setMode("note");
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Declare sale"; alert("Could not save the sale. Please try again."); })
+        .saveSaleFor(TOKEN, CURRENT, payload);
+    }
+    function addEntry(){
+      var t=document.getElementById("dtext").value;
+      if(!t.trim()) return;
+      var kind = CUR_KIND || "note";
+      var payload = { kind:kind, text:t, channel:"", due:"", dueTime:"", assigneeId:"" };
+      if(kind==="note"){ var r=document.querySelector('input[name=chan]:checked'); payload.channel = r ? r.value : ""; }
+      if(kind==="followup" || kind==="task"){ payload.due = document.getElementById("ddue").value; payload.dueTime = document.getElementById("dduetime").value; }
+      if(kind==="task"){ payload.assigneeId = document.getElementById("dassignee").value; }
+      var saveLabel = (kind==="note") ? "Add note" : (kind==="followup") ? "Add follow-up" : "Add task";
+      var b=document.getElementById("dsave"); b.disabled=true; b.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent=saveLabel;
+        if(!res||res.error){ alert("Could not save the entry. Please try again."); return; }
+        document.getElementById("dtext").value="";
+        var dd=document.getElementById("ddue"); if(dd) dd.value="";
+        var ddt=document.getElementById("dduetime"); if(ddt) ddt.value="";
+        if(CVIEW && CVIEW.restricted){
+          document.getElementById("dnotes").innerHTML = "<p class='muted'>&#10003; Saved. Activity stays hidden for clients outside your list.</p>";
+        } else {
+          showNotes(res);
+        }
+        if(kind==="followup" || kind==="task") loadActions();
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent=saveLabel; alert("Could not save the entry. Please try again."); })
+        .saveEntry(TOKEN, CURRENT, payload);
+    }
+    function closeNotes(){ document.getElementById("overlay").style.display="none"; document.getElementById("drawer").classList.remove("open"); }
+    function showErr(){ document.getElementById("ddetail").innerHTML="<p class='muted'>Could not load client.</p>"; }
+
+    function openTask(eid, preset){
+      TCUR = eid;
+      PRESET_STATUS = preset || "";
+      document.getElementById("ttask").innerHTML="Loading...";
+      document.getElementById("tthread").innerHTML="";
+      document.getElementById("tupdate").value="";
+      document.getElementById("toverlay").style.display="block";
+      document.getElementById("tdrawer").classList.add("open");
+      google.script.run.withSuccessHandler(showThread).withFailureHandler(function(){ document.getElementById("ttask").innerHTML="Could not load this task."; }).getTaskThread(TOKEN, eid);
+    }
+    function showThread(res){
+      if(!res || res.error){ document.getElementById("ttask").innerHTML="Could not load this task."; return; }
+      if(res.tasks) renderTasks(res.tasks);
+      var t=res.task;
+      document.getElementById("ttitle").textContent = t.client + "  -  " + t.code;
+      document.getElementById("ttask").innerHTML = "<div class='ttext'>"+esc(t.note)+"</div><div class='tmeta'>from "+esc(t.by)+" &middot; "+esc(t.ts)+" &middot; now "+stChip(t.status)+"</div>";
+      document.getElementById("tstatus").value = t.status || "Open";
+      if(PRESET_STATUS){
+        document.getElementById("tstatus").value = PRESET_STATUS;
+        var up=document.getElementById("tupdate");
+        if(up){ up.placeholder = "Add a closing note to mark this Completed..."; up.focus(); }
+        PRESET_STATUS = "";
+      }
+      var box=document.getElementById("tthread");
+      if(!res.updates.length){ box.innerHTML="<p class='muted'>No updates yet.</p>"; }
+      else{
+        var h="";
+        for(var i=0;i<res.updates.length;i++){ var u=res.updates[i]; h+="<div class='note'><div class='nmeta'>"+stChip(u.status)+" "+esc(u.by)+" &middot; "+esc(u.ts)+"</div><div class='ntext'>"+esc(u.note)+"</div></div>"; }
+        box.innerHTML=h;
+      }
+    }
+    function postUpdate(){
+      var t=document.getElementById("tupdate").value;
+      if(!t.trim()) return;
+      var s=document.getElementById("tstatus").value;
+      var b=document.getElementById("tpost"); b.disabled=true; b.textContent="Posting...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Post update";
+        if(!res||res.error){ alert("Could not post the update. Please try again."); return; }
+        document.getElementById("tupdate").value="";
+        document.getElementById("tupdate").placeholder="Write an update on this task...";
+        if((s||"").toLowerCase()==="done"){ closeTask(); loadActions(); }
+        else { showThread(res); }
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Post update"; alert("Could not post the update. Please try again."); }).saveTaskUpdate(TOKEN, TCUR, t, s);
+    }
+    function closeTask(){ document.getElementById("toverlay").style.display="none"; document.getElementById("tdrawer").classList.remove("open"); }
+
+     
+    function optList(arr){ var o=""; for(var i=0;i<arr.length;i++) o+="<option>"+esc(arr[i])+"</option>"; return o; }
+    function rosterOpts(sel){ var o=""; for(var i=0;i<ROSTER.length;i++){ o+="<option value='"+esc(ROSTER[i].id)+"'"+(ROSTER[i].id===sel?" selected":"")+">"+esc(ROSTER[i].name)+" ("+esc(ROSTER[i].id)+")</option>"; } return o; }
+    function lstClass(s){ return "lst-"+String(s||"New").toLowerCase().replace(/ /g,""); }
+
+    function renderLeads(list){
+      LEADS = list||[];
+      var box=document.getElementById("leadwrap"); if(!box) return;
+      if(!LEADS.length){ box.innerHTML=""; return; }
+      var h="<h2>Leads</h2><p class='sub'>"+LEADS.length+" active lead"+(LEADS.length===1?"":"s")+"</p>";
+      for(var i=0;i<LEADS.length;i++){
+        var L=LEADS[i];
+        h+="<div class='lrow' data-id='"+esc(L.id)+"' data-name='"+esc(L.name)+"'>"
+         +"<div class='linfo'><div class='lname'>"+esc(L.name)+"</div>"
+         +"<div class='lmeta'>"+esc(L.source||"")+(L.mobile?" &middot; "+esc(L.mobile):"")+(L.owner?" &middot; "+esc(L.owner):"")+"</div></div>"
+         +"<span class='chip "+lstClass(L.status)+"'>"+esc(L.status||"New")+"</span></div>";
+      }
+      box.innerHTML=h;
+    }
+
+    function openAddLead(){
+      ["aName","aMobile","aEmail","aInterest","aRemarks"].forEach(function(id){ document.getElementById(id).value=""; });
+      document.getElementById("aoverlay").style.display="block";
+      document.getElementById("adrawer").classList.add("open");
+    }
+    function closeAddLead(){ document.getElementById("aoverlay").style.display="none"; document.getElementById("adrawer").classList.remove("open"); }
+    function submitLead(){
+      var name=document.getElementById("aName").value;
+      if(!name.trim()){ alert("Name is required."); return; }
+      var payload={ name:name, mobile:document.getElementById("aMobile").value, email:document.getElementById("aEmail").value,
+        source:document.getElementById("aSource").value, interest:document.getElementById("aInterest").value, remarks:document.getElementById("aRemarks").value };
+      var b=document.getElementById("aSave"); b.disabled=true; b.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Add lead";
+        if(!res||res.error){ alert("Could not add the lead."); return; }
+        renderLeads(res.leads||[]); closeAddLead();
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Add lead"; alert("Could not add the lead."); }).saveLead(TOKEN, payload);
+    }
+
+    function openLead(id, name){
+      IS_LEAD=true; CURRENT_LEAD=id; CURRENT=id;
+      document.getElementById("dtitle").textContent="Lead: "+name;
+      resetEntryForm();
+      setMode("note");
+      var ts=document.getElementById("tabSale"); if(ts) ts.style.display="none";
+      document.getElementById("ddetail").innerHTML="Loading...";
+      document.getElementById("dnotes").innerHTML="";
+      document.getElementById("overlay").style.display="block";
+      document.getElementById("drawer").classList.add("open");
+      google.script.run.withSuccessHandler(renderLead).withFailureHandler(showErr).getLeadView(TOKEN, id);
+    }
+    function renderLead(res){
+      if(!res||res.error){ document.getElementById("ddetail").innerHTML="<p class='muted'>Could not load lead.</p>"; return; }
+      CVIEW={ notes:res.notes||[], sales:[] };
+      var d="<div class='detail'>";
+      for(var i=0;i<res.fields.length;i++){ d+="<div class='drow'><span class='dk'>"+esc(res.fields[i].label)+"</span><span class='dv'>"+esc(res.fields[i].value)+"</span></div>"; }
+      d+="</div>";
+      d+="<label class='slabel'>Lead status</label>";
+      d+="<select id='leadStatus' class='dfield' onchange='changeLeadStatus()'>";
+      var opts=["New","Contacted","Interested","Dropped"];
+      for(var s2=0;s2<opts.length;s2++) d+="<option"+(res.status===opts[s2]?" selected":"")+">"+opts[s2]+"</option>";
+      d+="</select>";
+      if(res.status==="Converted"){
+        d+="<div class='autoline'>Converted to client <b>"+esc(res.clientCode||"")+"</b></div>";
+      } else {
+        d+="<button class='newsale' style='margin-top:2px' onclick='showConvert()'>Convert to client account</button>";
+        d+="<div id='convertBox' style='display:none;margin-top:8px'>"
+          +"<label class='slabel'>New client code *</label><input id='cvCode' class='dfield' type='text' placeholder='Code from the broker'>"
+          +"<label class='slabel'>Platform</label><select id='cvPlatform' class='dfield'>"+optList(PLATFORMS)+"</select>"
+          +"<div class='two'><div><label class='slabel'>Advisor (services)</label><select id='cvAdvisor' class='dfield'>"+rosterOpts(res.ownerId)+"</select></div>"
+          +"<div><label class='slabel'>Acquirer (brought)</label><select id='cvAcquirer' class='dfield'>"+rosterOpts(res.ownerId)+"</select></div></div>"
+          +"<button class='primary' id='cvBtn' onclick='doConvert()'>Confirm conversion</button></div>";
+      }
+      document.getElementById("ddetail").innerHTML=d;
+      showActivity(res.notes||[], []);
+    }
+    function changeLeadStatus(){
+      var s2=document.getElementById("leadStatus").value;
+      google.script.run.withSuccessHandler(function(res){ if(res&&res.leads) renderLeads(res.leads); })
+        .withFailureHandler(function(){ alert("Could not update the lead status."); })
+        .setLeadStatus(TOKEN, CURRENT_LEAD, s2);
+    }
+    function showConvert(){ document.getElementById("convertBox").style.display="block"; }
+    function doConvert(){
+      var code=document.getElementById("cvCode").value;
+      if(!code.trim()){ alert("Enter the new client code."); return; }
+      var payload={ code:code, platform:document.getElementById("cvPlatform").value,
+        advisorId:document.getElementById("cvAdvisor").value, acquirerId:document.getElementById("cvAcquirer").value };
+      var b=document.getElementById("cvBtn"); b.disabled=true; b.textContent="Converting...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Confirm conversion";
+        if(!res||res.error){
+          var m={exists_bulk:"That client code already exists in the data.",exists_new:"That code has already been declared.",code:"Enter a client code.",platform:"Choose a platform."};
+          alert(m[res&&res.error]||"Could not convert the lead."); return;
+        }
+        alert("Lead converted. It now appears as a new client, and the note history moved across.");
+        location.reload();
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Confirm conversion"; alert("Could not convert the lead."); })
+        .convertLead(TOKEN, CURRENT_LEAD, payload);
+    }
+
+     
+    function initApprovals(){
+      if(IS_ADMIN){
+        var n=document.getElementById("nav-approvals"); if(n) n.style.display="";
+        var ne=document.getElementById("nav-employees"); if(ne) ne.style.display="";
+        var nt=document.getElementById("nav-taskcentre"); if(nt) nt.style.display="";
+      }
+    }
+     
+    var TASKS_ALL=[];
+    function loadTasks(){
+      var box=document.getElementById("tcwrap"); box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderTaskCentre).withFailureHandler(function(){ document.getElementById("tcwrap").innerHTML="<p class='muted'>Could not load tasks.</p>"; }).getAllTasks(TOKEN);
+    }
+    var TC_VIEW='person', TC_TAB='', TC_Q='';
+    function tcView(v){ TC_VIEW=v; TC_TAB=''; var a=document.getElementById("tcv-person"),b=document.getElementById("tcv-status"); if(a)a.classList.toggle("active",v==="person"); if(b)b.classList.toggle("active",v==="status"); drawTaskCentre(); }
+    function tcSearch(){ var s=document.getElementById("tcSearch"); TC_Q=s?s.value:""; TC_TAB=''; drawTaskCentre(); }
+    function tcTab(v){ TC_TAB=v; drawTaskCentre(); }
+    function renderTaskCentre(res){
+      var box=document.getElementById("tcwrap"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='notadmin'?"Admins only.":"Could not load tasks.")+"</p>"; return; }
+      TASKS_ALL=res.items||[]; TC_TAB='';
+      drawTaskCentre();
+    }
+    function tcLabel(s){ s=(s||"").toLowerCase(); return s==="done"?"Completed":(s==="in progress"?"In progress":"Not started"); }
+    function tcClass(s){ s=(s||"").toLowerCase(); return s==="done"?"st-done":(s==="in progress"?"st-prog":"st-open"); }
+    function tcCard(t){
+      var pc=(t.priority||"").toLowerCase()==="high"?"red":((t.priority||"").toLowerCase()==="low"?"grey":"amber");
+      var tag=t.code?("<span class='tag client'>"+esc(t.code)+"</span>"):"<span class='tag'>General</span>";
+      var due=t.due?("<span class='due"+(t.overdue?" late":"")+"'>"+(t.overdue?"⚠ ":"")+esc(t.due)+"</span>"):"";
+      var self=(t.byKey && t.assigneeKey)?(t.byKey===t.assigneeKey):(String(t.by||"").trim().toLowerCase()===String(t.assignee||"").trim().toLowerCase());
+      var who=t.by?(self?"<span class='tag'>self-set</span>":"<span class='tag byd'>&#8627; by "+esc(t.by)+"</span>"):"";
+      var done=(t.status||"").toLowerCase()==="done";
+      return "<div class='task"+(done?" tdone":"")+"'><div class='tinfo'>"
+        +"<div class='ttext'><span class='pdot "+pc+"'></span> "+esc(t.text||"")+" <span class='chip "+tcClass(t.status)+"'>"+tcLabel(t.status)+"</span></div>"
+        +"<div class='tmeta'>"+tag+" &middot; "+esc(t.assignee||"(unassigned)")+" "+who+(due?(" &middot; "+due):"")+"</div></div>"
+        +"<button class='taskopen' data-eid='"+esc(t.eid)+"'>Open &rsaquo;</button></div>";
+    }
+    function tcMatch(t,q){ return (String(t.text||"").toLowerCase().indexOf(q)>=0)||(String(t.client||"").toLowerCase().indexOf(q)>=0)||(String(t.code||"").toLowerCase().indexOf(q)>=0)||(String(t.assignee||"").toLowerCase().indexOf(q)>=0); }
+    function drawTaskCentre(){
+      var box=document.getElementById("tcwrap"); if(!box) return;
+      if(!TASKS_ALL.length){ box.innerHTML="<p class='muted'>No tasks yet. Use + Assign task.</p>"; return; }
+      var q=(TC_Q||"").trim().toLowerCase();
+      var data=q?TASKS_ALL.filter(function(t){return tcMatch(t,q);}):TASKS_ALL.slice();
+      var open=0,od=0; for(var k=0;k<data.length;k++){ if((data[k].status||"").toLowerCase()!=="done") open++; if(data[k].overdue) od++; }
+      var h="<p class='kra-hint'><b>"+open+"</b> open"+(od?(" &middot; <span style='color:#e0483d;font-weight:700'>"+od+" overdue</span>"):"")+(q?(" &middot; filtered"):"")+" &middot; tap a task for its history</p>";
+      var keys=[], grp={};
+      if(TC_VIEW==="status"){
+        var defs=[["⚠ Overdue",function(t){return t.overdue;}],["To do",function(t){return !t.overdue && (t.status||'').toLowerCase()==='open';}],["In progress",function(t){return !t.overdue && (t.status||'').toLowerCase()==='in progress';}],["Completed",function(t){return (t.status||'').toLowerCase()==='done';}]];
+        for(var g=0;g<defs.length;g++){ var its=data.filter(defs[g][1]); if(its.length){ keys.push(defs[g][0]); grp[defs[g][0]]=its; } }
+      } else {
+        for(var i=0;i<data.length;i++){ var key=data[i].assigneeKey||("name:"+String(data[i].assignee||"").toLowerCase()); if(!grp[key]){ grp[key]=[]; keys.push(key); } grp[key].push(data[i]); }
+        keys.sort(function(a,b){ var ao=grp[a].filter(function(t){return t.overdue;}).length, bo=grp[b].filter(function(t){return t.overdue;}).length; if(ao!==bo) return bo-ao; return String((grp[a][0]&&grp[a][0].assignee)||a).localeCompare(String((grp[b][0]&&grp[b][0].assignee)||b)); });
+      }
+      if(!keys.length){ box.innerHTML=h+"<p class='muted'>No tasks match.</p>"; return; }
+      if(keys.indexOf(TC_TAB)===-1) TC_TAB=keys[0];
+      h+="<div class='tctabs'>";
+      for(var t2=0;t2<keys.length;t2++){ var kk=keys[t2]; var lbl=(TC_VIEW==="person" && grp[kk][0])?grp[kk][0].assignee:kk; h+="<button class='tctab"+(kk===TC_TAB?" active":"")+"' data-tab='"+esc(kk)+"'>"+esc(lbl)+" <span class='tcn'>"+grp[kk].length+"</span></button>"; }
+      h+="</div>";
+      var items=grp[TC_TAB]||[];
+      for(var c=0;c<items.length;c++) h+=tcCard(items[c]);
+      box.innerHTML=h;
+    }
+    var ASSIGN_FROM='tc';
+    function openAssign(from){
+      ASSIGN_FROM=from||'tc';
+      document.getElementById("taText").value="";
+      document.getElementById("taClient").value="";
+      document.getElementById("taDue").value="";
+      document.getElementById("taPriority").value="Medium";
+      var s=document.getElementById("taAssignee"); var o="<option value=''>— choose a person —</option>";
+      for(var i=0;i<ROSTER.length;i++){ o+="<option value='"+esc(ROSTER[i].id)+"'>"+esc(ROSTER[i].name||ROSTER[i].id)+"</option>"; }
+      s.innerHTML=o;
+      document.getElementById("taMsg").textContent="";
+      var b=document.getElementById("taSave"); b.disabled=false; b.textContent="Create & assign";
+      document.getElementById("taoverlay").style.display="block";
+      document.getElementById("tadrawer").classList.add("open");
+    }
+    function closeAssign(){ document.getElementById("taoverlay").style.display="none"; document.getElementById("tadrawer").classList.remove("open"); }
+    function submitAssign(){
+      var payload={
+        text: document.getElementById("taText").value.trim(),
+        assigneeId: document.getElementById("taAssignee").value,
+        priority: document.getElementById("taPriority").value,
+        due: document.getElementById("taDue").value,
+        clientCode: document.getElementById("taClient").value.trim()
+      };
+      if(!payload.text){ document.getElementById("taMsg").textContent="Enter a task."; return; }
+      if(!payload.assigneeId){ document.getElementById("taMsg").textContent="Choose who to assign it to."; return; }
+      var b=document.getElementById("taSave"); b.disabled=true; b.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Create & assign";
+        if(!res||res.error){ document.getElementById("taMsg").textContent=(res&&res.error)?res.error:"Could not save."; return; }
+        closeAssign();
+        if(typeof ACT_LOADED!=='undefined'){ ACT_LOADED=false; }   
+        if(ASSIGN_FROM==='tc'){ if(typeof loadTasks==='function') loadTasks(); }
+        else if(typeof loadActions==='function'){ loadActions(); }
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Create & assign"; document.getElementById("taMsg").textContent="Save failed."; }).createTask(TOKEN, payload);
+    }
+     
+    var CAMPAIGNS=[], CMP_ADMIN=false, CMP_MEMBERS=[], CMP_OUTCOMES=[], CUR_CAMPAIGN="", CMP_ROLLUP=null, CUR_MEMBER="";
+    function loadCampaigns(){
+      var nr=document.getElementById("cmpNewRow"); if(nr) nr.style.display = IS_ADMIN ? "" : "none";
+      var box=document.getElementById("cmpwrap"); if(box) box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderCampaigns).withFailureHandler(function(){ var b=document.getElementById("cmpwrap"); if(b) b.innerHTML="<p class='muted'>Could not load campaigns.</p>"; }).getCampaigns(TOKEN);
+    }
+    function renderCampaigns(res){
+      var box=document.getElementById("cmpwrap"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='auth'?"Please sign in again.":"Could not load campaigns.")+"</p>"; return; }
+      CAMPAIGNS=res.items||[]; CMP_ADMIN=!!res.admin;
+      if(!CAMPAIGNS.length){ box.innerHTML="<p class='muted'>"+(CMP_ADMIN?"No campaigns yet. Use + New campaign to launch one over a list of clients.":"No campaigns assigned to you yet.")+"</p>"; return; }
+      var h="";
+      for(var i=0;i<CAMPAIGNS.length;i++){ var c=CAMPAIGNS[i];
+        var total=CMP_ADMIN?(c.total||0):(c.mineTotal||0), done=CMP_ADMIN?(c.contacted||0):(c.mineContacted||0);
+        var pct= total ? Math.round(done*100/total) : 0;
+        var active=(c.status&&c.status.toLowerCase()==='active');
+        var label=CMP_ADMIN?"contacted":"of your clients contacted";
+        h+="<div class='task cmpcard' data-cid='"+esc(c.id)+"' style='cursor:pointer'><div class='tinfo'>"
+          +"<div class='ttext'>"+esc(c.name)+" <span class='chip "+(active?'st-prog':'st-done')+"'>"+esc(c.status||'Active')+"</span></div>"
+          +"<div class='tmeta'>"+done+" of "+total+" "+label+" &middot; "+pct+"%"+(c.by?(" &middot; by "+esc(c.by)):"")+(c.on?(" &middot; "+esc(c.on)):"")+"</div>"
+          +"<div class='covbar'><span style='width:"+pct+"%'></span></div>"
+          +"</div><span class='empopen'>Open &rsaquo;</span></div>";
+      }
+      box.innerHTML=h;
+    }
+    function openNewCampaign(){
+      document.getElementById("cName").value="";
+      document.getElementById("cCodes").value="";
+      document.getElementById("cMsg").textContent="";
+      var b=document.getElementById("cSave"); b.disabled=false; b.textContent="Create campaign";
+      document.getElementById("coverlay").style.display="block";
+      document.getElementById("cdrawer").classList.add("open");
+    }
+    function closeCampaign(){ document.getElementById("coverlay").style.display="none"; document.getElementById("cdrawer").classList.remove("open"); }
+    function submitCampaign(){
+      var name=document.getElementById("cName").value.trim();
+      var codes=document.getElementById("cCodes").value.trim();
+      if(!name){ document.getElementById("cMsg").textContent="Name the campaign."; return; }
+      if(!codes){ document.getElementById("cMsg").textContent="Paste at least one client code."; return; }
+      var b=document.getElementById("cSave"); b.disabled=true; b.textContent="Creating...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Create campaign";
+        if(!res || res.error){ document.getElementById("cMsg").textContent=(res&&res.error)?res.error:"Could not create."; return; }
+        var msg="Created with "+res.added+" client"+(res.added===1?"":"s")+".";
+        if(res.invalid && res.invalid.length){ msg+=" "+res.invalid.length+" code"+(res.invalid.length===1?"":"s")+" didn't match and "+(res.invalid.length===1?"was":"were")+" skipped: "+res.invalid.join(", "); }
+        document.getElementById("cMsg").textContent=msg;
+        loadCampaigns();
+        if(!(res.invalid && res.invalid.length)){ setTimeout(closeCampaign, 1000); }
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Create campaign"; document.getElementById("cMsg").textContent="Create failed."; }).createCampaign(TOKEN, name, codes);
+    }
+     
+    function cOutClass(o){ o=(o||"").toLowerCase(); if(o==="success") return "st-done"; if(o==="follow-up") return "st-prog"; if(o==="not interested") return "st-open"; return ""; }
+    function cOutChip(o){ o=o||"Pending"; return "<span class='chip "+cOutClass(o)+"'>"+esc(o)+"</span>"; }
+    function cContacted(o){ o=(o||"").toLowerCase(); return o && o!=="pending"; }
+    function openCampaign(cid){
+      CUR_CAMPAIGN=cid;
+      document.getElementById("cmp-list").hidden=true;
+      document.getElementById("cmp-detail").hidden=false;
+      document.getElementById("cmpTitle").textContent="Loading…";
+      document.getElementById("cmpMeta").textContent="";
+      document.getElementById("cmpMembers").innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderCampaignDetail).withFailureHandler(function(){ document.getElementById("cmpMembers").innerHTML="<p class='muted'>Could not load this campaign.</p>"; }).getCampaignDetail(TOKEN, cid);
+    }
+    function closeCampaignDetail(){ document.getElementById("cmp-detail").hidden=true; document.getElementById("cmp-list").hidden=false; loadCampaigns(); }
+    function renderCampaignDetail(res){
+      if(!res || res.error){ document.getElementById("cmpMembers").innerHTML="<p class='muted'>"+(res&&res.error==='auth'?"Please sign in again.":"Could not load this campaign.")+"</p>"; return; }
+      CMP_MEMBERS=res.members||[]; CMP_OUTCOMES=res.outcomes||[]; CMP_ADMIN=!!res.admin; CMP_ROLLUP=res.rollup||null;
+      var c=res.campaign||{};
+      document.getElementById("cmpTitle").textContent=c.name||"Campaign";
+      drawCampaignDetail();
+    }
+    function drawCampaignDetail(){
+      var box=document.getElementById("cmpMembers"); if(!box) return;
+      var meta=document.getElementById("cmpMeta");
+      var tot=CMP_MEMBERS.length, con=0, i;
+      for(i=0;i<CMP_MEMBERS.length;i++){ if(cContacted(CMP_MEMBERS[i].outcome)) con++; }
+      if(CMP_ADMIN){
+        if(meta) meta.textContent="Firm-wide — tap any client to log an outcome.";
+        var h="";
+        if(CMP_ROLLUP && CMP_ROLLUP.length){
+          h+="<div class='subbar' style='flex-wrap:wrap;gap:6px'>";
+          for(var k=0;k<CMP_ROLLUP.length;k++){ var g=CMP_ROLLUP[k]; h+="<span class='chip' style='background:var(--soft);color:var(--text)'>"+esc(g.advisorName||g.advisorId)+" "+g.contacted+"/"+g.total+"</span>"; }
+          h+="</div>";
+        }
+        var groups={}, order=[];
+        for(var m=0;m<CMP_MEMBERS.length;m++){ var mem=CMP_MEMBERS[m]; var key=(mem.advisorId||"—"); if(!groups[key]){ groups[key]={name:mem.advisorName||mem.advisorId||"Unassigned", items:[]}; order.push(key); } groups[key].items.push(mem); }
+        for(var o2=0;o2<order.length;o2++){ var grp=groups[order[o2]]; var gc=0; for(var x=0;x<grp.items.length;x++){ if(cContacted(grp.items[x].outcome)) gc++; }
+          h+="<details class='bgrp'><summary>"+esc(grp.name)+" <span class='bc'>"+gc+"/"+grp.items.length+"</span></summary>";
+          for(var y=0;y<grp.items.length;y++) h+=cMemberRow(grp.items[y]);
+          h+="</details>";
+        }
+        box.innerHTML=h;
+      } else {
+        if(meta) meta.textContent=con+" of "+tot+" of your clients contacted.";
+        if(!CMP_MEMBERS.length){ box.innerHTML="<p class='muted'>You have no clients in this campaign.</p>"; return; }
+        var h2="";
+        for(var z=0;z<CMP_MEMBERS.length;z++) h2+=cMemberRow(CMP_MEMBERS[z]);
+        box.innerHTML=h2;
+      }
+    }
+    function cMemberRow(m){
+      return "<div class='task cmpmem' data-code='"+esc(m.code)+"' style='cursor:pointer'><div class='tinfo'>"
+        +"<div class='ttext'>"+esc(m.name||m.code)+" <span class='muted'>("+esc(m.code)+")</span></div>"
+        +"<div class='tmeta'>"+cOutChip(m.outcome)+(m.note?(" &middot; "+esc(m.note)):"")+(m.updatedBy?(" &middot; "+esc(m.updatedBy)):"")+"</div>"
+        +"</div><span class='empopen'>Log &rsaquo;</span></div>";
+    }
+    function findMember(code){ var want=String(code).trim().toLowerCase(); for(var i=0;i<CMP_MEMBERS.length;i++){ if(String(CMP_MEMBERS[i].code).trim().toLowerCase()===want) return CMP_MEMBERS[i]; } return null; }
+    function openMember(code){
+      var m=findMember(code); if(!m) return;
+      CUR_MEMBER=m.code;
+      document.getElementById("mWho").textContent=(m.name||m.code)+" ("+m.code+")";
+      var sel=document.getElementById("mOutcome"); if(sel) sel.value=m.outcome||"Pending";
+      document.getElementById("mNote").value=m.note||"";
+      document.getElementById("mMsg").textContent="";
+      var b=document.getElementById("mSave"); b.disabled=false; b.textContent="Save";
+      document.getElementById("moverlay").style.display="block";
+      document.getElementById("mdrawer").classList.add("open");
+    }
+    function closeMember(){ document.getElementById("moverlay").style.display="none"; document.getElementById("mdrawer").classList.remove("open"); }
+    function submitMember(){
+      var outcome=document.getElementById("mOutcome").value;
+      var note=document.getElementById("mNote").value.trim();
+      var b=document.getElementById("mSave"); b.disabled=true; b.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Save";
+        if(!res || res.error){ document.getElementById("mMsg").textContent=(res&&res.error==='notyours')?"You can only log your own clients.":((res&&res.error)?res.error:"Could not save."); return; }
+        var m=findMember(CUR_MEMBER); if(m){ m.outcome=res.outcome; m.note=res.note; m.updatedBy=res.by; }
+        closeMember();
+        drawCampaignDetail();
+      }).withFailureHandler(function(){ b.disabled=false; b.textContent="Save"; document.getElementById("mMsg").textContent="Save failed."; }).setCampaignOutcome(TOKEN, CUR_CAMPAIGN, CUR_MEMBER, outcome, note);
+    }
+     
+    var EMP=[], EMP_ROLES=[];
+    function loadEmployees(){
+      var box=document.getElementById("empwrap"); box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(function(res){
+        if(!res||res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='notadmin'?"Admins only.":"Could not load employees.")+"</p>"; return; }
+        EMP=res.items||[]; EMP_ROLES=res.roles||[];
+        var dl=document.getElementById("eRoleList");
+        if(dl){ var dh=""; for(var r=0;r<EMP_ROLES.length;r++) dh+="<option value='"+esc(EMP_ROLES[r])+"'></option>"; dl.innerHTML=dh; }
+        if(!EMP.length){ box.innerHTML="<p class='muted'>No employees yet. Use + Add employee.</p>"; return; }
+        var h="";
+        for(var i=0;i<EMP.length;i++){ var e=EMP[i];
+          var badge=e.admin?" <span class='chip st-done'>Admin</span>":"";
+          var sal=(e.salary===""||e.salary===null||isNaN(Number(e.salary)))?"":"&#8377;"+Number(e.salary).toLocaleString('en-IN');
+          h+="<div class='task emprow' data-empid='"+esc(e.id)+"' style='cursor:pointer'><div class='tinfo'>"
+            +"<div class='ttext'>"+esc(e.name||e.id)+" <span class='muted'>("+esc(e.id)+")</span>"+badge+"</div>"
+            +"<div class='tmeta'>"+esc(e.role||"(no role)")+(sal?(" &middot; "+sal):"")+(e.email?(" &middot; "+esc(e.email)):"")+"</div></div>"
+            +"<span class='empopen'>Open &rsaquo;</span></div>";
+        }
+        box.innerHTML=h;
+      }).withFailureHandler(function(){ document.getElementById("empwrap").innerHTML="<p class='muted'>Load failed.</p>"; }).getEmployees(TOKEN);
+    }
+    function openEmployee(id){
+      var e=null; if(id){ for(var i=0;i<EMP.length;i++) if(EMP[i].id===id) e=EMP[i]; }
+      document.getElementById("etitle").textContent = e ? ("Edit: "+(e.name||e.id)) : "Add employee";
+      document.getElementById("eId").value = e ? e.id : "";
+      document.getElementById("eId").readOnly = !!e;
+      document.getElementById("eName").value = e ? (e.name||"") : "";
+      document.getElementById("eEmail").value = e ? (e.email||"") : "";
+      document.getElementById("eRole").value = e ? (e.role||"") : "";
+      document.getElementById("eSalary").value = (e && e.salary!=="" && e.salary!==null) ? e.salary : "";
+      document.getElementById("eAdmin").value = (e && e.admin) ? "yes" : "no";
+      var lr=document.getElementById("eLinkRow"), li=document.getElementById("eLink");
+      if(e && e.link){ li.value=e.link; lr.style.display=""; } else { li.value=""; lr.style.display="none"; }
+      document.getElementById("eMsg").textContent="";
+      var btn=document.getElementById("eSave"); btn.disabled=false; btn.textContent="Save";
+      document.getElementById("eoverlay").style.display="block";
+      document.getElementById("edrawer").classList.add("open");
+    }
+    function closeEmployee(){ document.getElementById("eoverlay").style.display="none"; document.getElementById("edrawer").classList.remove("open"); }
+    function saveEmployeeForm(){
+      var payload={
+        id: document.getElementById("eId").value.trim(),
+        name: document.getElementById("eName").value.trim(),
+        email: document.getElementById("eEmail").value.trim(),
+        role: document.getElementById("eRole").value.trim(),
+        salary: document.getElementById("eSalary").value.trim(),
+        admin: document.getElementById("eAdmin").value
+      };
+      if(!payload.id){ document.getElementById("eMsg").textContent="Advisor ID is required."; return; }
+      var btn=document.getElementById("eSave"); btn.disabled=true; btn.textContent="Saving...";
+      google.script.run.withSuccessHandler(function(res){
+        btn.disabled=false; btn.textContent="Save";
+        if(!res||res.error){ document.getElementById("eMsg").textContent=(res&&res.error)?res.error:"Could not save."; return; }
+        if(res.isNew){
+          var lr=document.getElementById("eLinkRow"), li=document.getElementById("eLink");
+          if(res.link){ li.value=res.link; lr.style.display=""; }
+          document.getElementById("eMsg").textContent = res.link ? "Added. Private link is below — copy it to the new employee." : "Added. The admin gives the login under People > Logins.";
+          document.getElementById("eId").readOnly=true;
+          loadEmployees();
+          return;
+        }
+        closeEmployee(); closeProfile(); loadEmployees();
+      }).withFailureHandler(function(){ btn.disabled=false; btn.textContent="Save"; document.getElementById("eMsg").textContent="Save failed."; }).saveEmployee(TOKEN, payload);
+    }
+     
+    var CUR_EMP=null, PF_SALES_FOR=null, PF_ACT_FOR=null;
+    function openEmployeeProfile(id){
+      var e=null; for(var i=0;i<EMP.length;i++) if(EMP[i].id===id) e=EMP[i];
+      if(!e) return;
+      CUR_EMP=e; PF_SALES_FOR=null; PF_ACT_FOR=null;
+      document.getElementById("pfName").textContent=(e.name||e.id)+" ("+e.id+")";
+      var bits=[]; if(e.role) bits.push(e.role);
+      if(e.salary!=="" && e.salary!==null && !isNaN(Number(e.salary))) bits.push("₹"+Number(e.salary).toLocaleString('en-IN')+"/mo");
+      if(e.admin) bits.push("Admin");
+      document.getElementById("pfMeta").textContent=bits.join(" · ");
+      document.getElementById("emp-list").hidden=true;
+      document.getElementById("emp-profile").hidden=false;
+      profileTab("kra");
+      loadProfileKra(e.id);
+    }
+    function closeProfile(){ var p=document.getElementById("emp-profile"); if(p) p.hidden=true; var l=document.getElementById("emp-list"); if(l) l.hidden=false; }
+    function editProfile(){ if(CUR_EMP) openEmployee(CUR_EMP.id); }
+    function profileTab(name){
+      ["kra","sales","activity"].forEach(function(x){
+        var b=document.getElementById("pt-"+x); if(b) b.classList.toggle("active", x===name);
+        var d=document.getElementById("pf-"+x); if(d) d.hidden=(x!==name);
+      });
+      if(name==="sales" && CUR_EMP && PF_SALES_FOR!==CUR_EMP.id){ PF_SALES_FOR=CUR_EMP.id; loadProfileSales(CUR_EMP.id); }
+      if(name==="activity" && CUR_EMP && PF_ACT_FOR!==CUR_EMP.id){ PF_ACT_FOR=CUR_EMP.id; loadProfileActivity(CUR_EMP.id); }
+    }
+    function loadProfileKra(id){
+      var box=document.getElementById("pf-kra"); box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderProfileKra).withFailureHandler(function(){ document.getElementById("pf-kra").innerHTML="<p class='muted'>Could not load KRA.</p>"; }).getEmployeeKra(TOKEN, id);
+    }
+    function renderProfileKra(res){
+      var box=document.getElementById("pf-kra"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='notadmin'?"Admins only.":"Could not load KRA.")+"</p>"; return; }
+      var h="";
+      if(res.hasSalary){
+        h+="<div style='background:#1A191A;color:#fff;border-radius:10px;padding:14px 16px;margin:4px 0 6px'>";
+        h+="<div style='font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#9aa0a6'>Merit target this month</div>";
+        h+="<div style='font-size:24px;font-weight:800;margin-top:2px'>"+esc(res.meritTargetLabel)+" <span style='font-size:13px;font-weight:600;color:#9aa0a6'>target &middot; cutoff "+esc(res.cutoffLabel)+"</span></div>";
+        h+="<div style='font-size:12px;color:#c9ccd1;margin-top:3px'>"+esc(res.targetMultLabel)+" salary &middot; &#8377;100 = 1 merit &middot; achieved: <b>from engine</b></div></div>";
+      } else { h+="<div class='kra-note'>Set this person's salary (Edit details) to see their targets.</div>"; }
+      h+="<p class='sub'>role: <b>"+esc(res.role||"Not set")+"</b></p>";
+      if(res.hasSalary){
+        h+="<div class='kra-h'>Targets &middot; achievement</div>";
+        h+="<table class='kra-t'><tr><th>Area</th><th>Target</th><th>Achieved</th></tr>";
+        var T=res.targets||[];
+        for(var g=0;g<T.length;g++){ h+="<tr><td><b>"+esc(T[g].label)+"</b></td><td class='kra-rate'>"+esc(T[g].target)+"</td><td class='kra-rate muted'>from engine</td></tr>"; }
+        h+="</table>";
+        h+="<p class='kra-hint'>Targets = KRA Settings &times; this person's salary. Achievement fills in from the incentive engine &mdash; one source, no double counting.</p>";
+      }
+      h+="<div class='kra-h'>How they earn</div>";
+      h+="<table class='kra-t'><tr><th>Product</th><th>How it pays</th><th>Rate</th><th>Merits</th></tr>";
+      var R=res.rules||[];
+      if(!R.length){ h+="<tr><td colspan='4' class='muted'>No product rules configured.</td></tr>"; }
+      for(var i=0;i<R.length;i++){ var r=R[i]; h+="<tr><td><b>"+esc(r.product)+"</b>"+(r.hint?"<div class='kra-hint'>capture: "+esc(r.hint)+"</div>":"")+"</td><td>"+esc(r.pays)+"</td><td class='kra-rate'>"+esc(r.rate)+"</td><td>"+esc(r.merits)+"</td></tr>"; }
+      h+="</table>";
+      h+="<div class='kra-h'>Brokerage slab</div>";
+      h+="<table class='kra-t'><tr><th>x (brokerage &divide; salary)</th><th>Rate on advisory brokerage</th></tr>";
+      var S=res.slab||[];
+      for(var j=0;j<S.length;j++){ h+="<tr><td>"+esc(S[j].band)+"</td><td class='kra-rate'>"+esc(S[j].pct)+"</td></tr>"; }
+      h+="</table>";
+      box.innerHTML=h;
+    }
+    function loadProfileSales(id){
+      var box=document.getElementById("pf-sales"); box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderProfileSales).withFailureHandler(function(){ document.getElementById("pf-sales").innerHTML="<p class='muted'>Could not load sales.</p>"; }).getEmployeeSales(TOKEN, id);
+    }
+    function renderProfileSales(res){
+      var box=document.getElementById("pf-sales"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='notadmin'?"Admins only.":"Could not load sales.")+"</p>"; return; }
+      var I=res.items||[];
+      if(!I.length){ box.innerHTML="<p class='muted'>No sales recorded for this person.</p>"; return; }
+      var h="<p class='kra-hint'>Their sale records, newest first. Merits and totals come from the engine &mdash; this is just the list.</p>";
+      h+="<table class='kra-t'><tr><th>Date</th><th>Client</th><th>Product</th><th>Amount</th><th>Status</th></tr>";
+      for(var i=0;i<I.length;i++){ var s=I[i];
+        var amt=(s.amount===null||s.amount===undefined)?"":"&#8377;"+Number(s.amount).toLocaleString('en-IN');
+        var stl=(s.status||"").toLowerCase();
+        var cls = stl==="approved" ? "st-done" : (stl==="rejected" ? "st-open" : "st-prog");
+        h+="<tr><td>"+esc(s.date||"")+"</td><td>"+esc(s.client||"")+"</td><td>"+esc(s.product||"")+"</td><td class='kra-rate'>"+amt+"</td><td><span class='chip "+cls+"'>"+esc(s.status||"")+"</span></td></tr>";
+      }
+      h+="</table>";
+      box.innerHTML=h;
+    }
+    function loadProfileActivity(id){
+      var box=document.getElementById("pf-activity"); box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderProfileActivity).withFailureHandler(function(){ document.getElementById("pf-activity").innerHTML="<p class='muted'>Could not load activity.</p>"; }).getEmployeeActivity(TOKEN, id);
+    }
+    function renderProfileActivity(res){
+      var box=document.getElementById("pf-activity"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>"+(res&&res.error==='notadmin'?"Admins only.":"Could not load activity.")+"</p>"; return; }
+      var I=res.items||[];
+      if(!I.length){ box.innerHTML="<p class='muted'>No activity logged by this person yet.</p>"; return; }
+      var stmap={open:"Not started","in progress":"In progress",done:"Completed"};
+      var h="<p class='kra-hint'>Notes, calls, tasks and updates they logged, newest first.</p>";
+      for(var i=0;i<I.length;i++){ var a=I[i];
+        var stTxt = a.status ? (stmap[(a.status||"").toLowerCase()]||a.status) : "";
+        h+="<div class='task'><div class='tinfo'>"
+          +"<div class='ttext'>"+esc(a.label||"Note")+(a.client?(" &middot; "+esc(a.client)):"")+(stTxt?(" <span class='chip st-prog'>"+esc(stTxt)+"</span>"):"")+"</div>"
+          +(a.text?("<div class='tmeta'>"+esc(a.text)+"</div>"):"")
+          +(a.ts?("<div class='tmeta muted'>"+esc(a.ts)+"</div>"):"")
+          +"</div></div>";
+      }
+      box.innerHTML=h;
+    }
+        var APPROVED_OFF=0, APPROVED_LOADED=false;
+    function apprView(v){
+      document.getElementById("av-pend").classList.toggle("active", v==="pending");
+      document.getElementById("av-appr").classList.toggle("active", v==="approved");
+      document.getElementById("apprwrap").hidden = (v!=="pending");
+      document.getElementById("apprdonewrap").hidden = (v!=="approved");
+      if(v==="approved" && !APPROVED_LOADED){ APPROVED_OFF=0; document.getElementById("apprdonewrap").innerHTML="<p class='muted'>Loading...</p>"; loadApproved(true); }
+    }
+    function loadApproved(reset){
+      google.script.run.withSuccessHandler(function(res){
+        var box=document.getElementById("apprdonewrap");
+        if(!res||res.error){ box.innerHTML="<p class='muted'>Could not load.</p>"; return; }
+        APPROVED_LOADED=true;
+        if(reset) box.innerHTML="";
+        if(reset && !res.items.length){ box.innerHTML="<p class='muted'>No approved sales yet.</p>"; return; }
+        var h="";
+        for(var i=0;i<res.items.length;i++){ var a=res.items[i];
+          var inc=(a.incentive===null||a.incentive===undefined)?"":"&#8377;"+Number(a.incentive).toLocaleString('en-IN');
+          h+="<div class='task' style='border-left-color:#2e7d32'><div class='tinfo'>"
+           +"<div class='ttext'>"+esc(a.client)+" &middot; "+esc(a.product)+"</div>"
+           +"<div class='tmeta'>"+esc(a.advisor)+" &middot; "+esc(a.invDate||"")+(res.admin?(" &middot; by "+esc(a.approvedBy||"")):"")+"</div></div>"
+           +"<span class='chip st-done'>Approved"+(inc?(" &middot; "+inc):"")+"</span></div>";
+        }
+        var lm=box.querySelector(".loadmore"); if(lm) lm.remove();
+        box.insertAdjacentHTML("beforeend", h);
+        APPROVED_OFF += res.items.length;
+        if(res.more) box.insertAdjacentHTML("beforeend","<button class='loadmore' onclick='loadApproved(false)'>Load more</button>");
+      }).withFailureHandler(function(){ document.getElementById("apprdonewrap").innerHTML="<p class='muted'>Could not load.</p>"; })
+        .getApprovedSales(TOKEN, APPROVED_OFF, 20);
+    }
+    function loadApprovals(){
+      var box=document.getElementById("apprwrap");
+      box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run
+        .withSuccessHandler(function(res){
+          try {
+            if(!res){ box.innerHTML="<p class='muted'>No response.</p>"; return; }
+            if(res.error){ box.innerHTML="<p class='muted'>"+(res.error==='notadmin'?"Admins only.":("Error: "+esc(res.error)))+"</p>"; return; }
+            APPR = res.items||[];
+            if(!APPR.length){ box.innerHTML="<p class='muted'>No pending sales.</p>"; return; }
+            var h="";
+            for(var i=0;i<APPR.length;i++){
+              var a=APPR[i];
+              var badge = a.isBrokerage ? "<span class='chip st-prog'>Slab</span>"
+                        : a.isAdvisory ? "<span class='chip st-done'>Advisory</span>"
+                        : "<span class='chip'>Non-advisory</span>";
+              var amt = (a.amount===undefined||a.amount===null||isNaN(Number(a.amount))) ? "" : "&#8377;"+Number(a.amount).toLocaleString('en-IN');
+              h += "<div class='task' style='border-left-color:#2a6cb0'><div class='tinfo'>"
+                 + "<div class='ttext'>"+esc(a.client||"")+" &middot; "+esc(a.asset||"")+" / "+esc(a.mode||"")+"</div>"
+                 + "<div class='tmeta'>"+esc(a.advisor||"")+" &middot; "+amt+" &middot; "+esc(a.invDate||a.declaredOn||"")+" "+badge+"</div></div>"
+                 + "<button class='taskopen' data-apid='"+esc(a.id||"")+"'>Review</button></div>";
+            }
+            box.innerHTML=h;
+          } catch(err) {
+            box.innerHTML="<pre style='white-space:pre-wrap;font-size:12px;color:#9C1B1B'>Render error: "+esc(err&&err.message?err.message:String(err))+"</pre>";
+          }
+        })
+        .withFailureHandler(function(e){ box.innerHTML="<p class='muted'>Load failed: "+esc(e&&e.message?e.message:String(e))+"</p>"; })
+        .getPendingApprovals(TOKEN);
+    }
+    function openApproval(id){
+      var a=null; for(var i=0;i<APPR.length;i++) if(APPR[i].id===id) a=APPR[i];
+      if(!a) return;
+      APCUR=a;
+      document.getElementById("aptitle").textContent="Review: "+a.client;
+      var d="<div class='detail'>";
+      d+="<div class='drow'><span class='dk'>Advisor</span><span class='dv'>"+esc(a.advisor)+"</span></div>";
+      d+="<div class='drow'><span class='dk'>Role</span><span class='dv'>"+esc(a.role)+"</span></div>";
+      d+="<div class='drow'><span class='dk'>Product</span><span class='dv'>"+esc(a.group||"")+" &middot; "+esc(a.asset)+" / "+esc(a.mode)+"</span></div>";
+      if(a.scheme) d+="<div class='drow'><span class='dk'>Scheme</span><span class='dv'>"+esc(a.scheme)+"</span></div>";
+      d+="<div class='drow'><span class='dk'>Amount</span><span class='dv'>&#8377;"+Number(a.amount).toLocaleString('en-IN')+"</span></div>";
+      if(a.newMoney) d+="<div class='drow'><span class='dk'>New money</span><span class='dv'>&#8377;"+Number(a.newMoney).toLocaleString('en-IN')+"</span></div>";
+      if(a.newSip) d+="<div class='drow'><span class='dk'>New SIP (annualised)</span><span class='dv'>&#8377;"+Number(a.newSip).toLocaleString('en-IN')+"</span></div>";
+      if(a.proposedMerits) d+="<div class='drow'><span class='dk'>Proposed merits</span><span class='dv'><b>"+esc(a.proposedMerits)+"</b></span></div>";
+      d+="</div>";
+      document.getElementById("apdetail").innerHTML=d;
+
+      var ctrl="";
+      if(a.isBrokerage){
+        ctrl="<div class='autoline'>Brokerage &mdash; incentive is calculated by the engine via the salary slab. Approving releases it to the engine; no % is set here.</div>";
+      } else if(a.isInsurance){
+        var sugI = (a.suggestedPct!==null) ? (a.suggestedPct*100) : 25;
+        ctrl+="<div class='autoline'>Insurance &mdash; 25% of net revenue.</div>";
+        ctrl+="<label class='slabel'>Final incentive %</label>";
+        ctrl+="<input id='apPct' class='dfield' type='number' step='0.01' value='"+sugI+"'>";
+        ctrl+="<label class='slabel'>Net revenue (incentive base)</label><input id='apNetRev' class='dfield' type='number' placeholder='net revenue amount'>";
+      } else if(a.isNone){
+        ctrl="<div class='autoline'>Record only &mdash; this product carries no CRM incentive. Approving just records it.</div>";
+      } else if(!a.isAdvisory){
+        ctrl="<div class='autoline'>Non-advisory (Own / Acquired). No CRM incentive is paid here (acquisition handled separately). Approving records it.</div>";
+      } else {
+        var sugTxt = (a.suggestedPct!==null) ? (a.suggestedPct*100).toFixed(2)+"%" : a.suggestedLabel;
+        ctrl+="<div class='autoline'>Suggested (KRA): <b>"+esc(sugTxt)+"</b></div>";
+        ctrl+="<label class='slabel'>Final incentive %</label>";
+        ctrl+="<input id='apPct' class='dfield' type='number' step='0.01' placeholder='e.g. 0.15 for 0.15%' value='"+(a.suggestedPct!==null?(a.suggestedPct*100):'')+"'>";
+        ctrl+="<div class='muted' style='margin:-4px 0 8px'>Enter as a percentage number (0.15 means 0.15%).</div>";
+        ctrl+="<label class='slabel'>Pay incentive on</label>";
+        ctrl+="<select id='apBase' class='dfield'><option value='new'>New investment ("+ (a.newSip? 'new SIP annualised':'new money') +")</option><option value='full'>Full amount</option></select>";
+      }
+      document.getElementById("apcontrols").innerHTML=ctrl;
+      document.getElementById("apNote").value="";
+      document.getElementById("apoverlay").style.display="block";
+      document.getElementById("apdrawer").classList.add("open");
+    }
+    function closeApproval(){ document.getElementById("apoverlay").style.display="none"; document.getElementById("apdrawer").classList.remove("open"); }
+    function doApprove(){
+      if(!APCUR) return;
+      var payload={ note: document.getElementById("apNote").value };
+      if(APCUR.isInsurance){
+        var pvi=document.getElementById("apPct");
+        payload.finalPct = (pvi && pvi.value!=="") ? (parseFloat(pvi.value)/100) : null;
+        payload.netRevenue=(document.getElementById("apNetRev")||{}).value||"";
+        payload.baseType='netrev';
+      } else if(!APCUR.isBrokerage && !APCUR.isNone && APCUR.isAdvisory){
+        var pv=document.getElementById("apPct").value;
+        payload.finalPct = (pv==="") ? null : (parseFloat(pv)/100);
+        payload.baseType=document.getElementById("apBase").value;
+      }
+      var prevAmt=null;
+      if(APCUR.isInsurance){ var nrv=parseFloat((document.getElementById("apNetRev")||{}).value)||0; prevAmt=nrv*(payload.finalPct!=null?payload.finalPct:0.25); }
+      else if(!APCUR.isBrokerage && !APCUR.isNone && APCUR.isAdvisory && payload.finalPct!=null){
+        var base=(payload.baseType==='full')?(APCUR.newSip?APCUR.amount*12:APCUR.amount):(APCUR.newSip?APCUR.newSip:APCUR.newMoney);
+        prevAmt=base*payload.finalPct;
+      }
+      var msg = (prevAmt!=null) ? ("Approve this sale? Incentive ≈ ₹"+Math.round(prevAmt).toLocaleString('en-IN')) : "Approve this sale? (no CRM incentive here)";
+      if(!confirm(msg)) return;
+      var b=document.getElementById("apApprove"); b.disabled=true; b.textContent="Approving...";
+      google.script.run.withSuccessHandler(function(res){
+        b.disabled=false; b.textContent="Approve";
+        if(!res||res.error){ alert("Could not approve ("+((res&&res.error)||"error")+")."); return; }
+        APPR=res.items||[]; APPROVED_LOADED=false; closeApproval();
+        var box=document.getElementById("apprwrap");
+        renderApprList(box);
+      }).withFailureHandler(function(e){ b.disabled=false; b.textContent="Approve"; alert("Could not approve: "+(e&&e.message?e.message:e)); }).approveSale(TOKEN, APCUR.id, payload);
+    }
+    function doReject(){
+      if(!APCUR) return;
+      if(!confirm("Reject this sale?")) return;
+      google.script.run.withSuccessHandler(function(res){
+        if(!res||res.error){ alert("Could not reject: "+((res&&res.error)||"unknown")); return; }
+        APPR=res.items||[]; APPROVED_LOADED=false; closeApproval(); renderApprList(document.getElementById("apprwrap"));
+      }).withFailureHandler(function(e){ alert("Could not reject: "+(e&&e.message?e.message:e)); }).rejectSale(TOKEN, APCUR.id, document.getElementById("apNote").value);
+    }
+    function renderApprList(box){
+      if(!APPR.length){ box.innerHTML="<p class='muted'>No pending sales.</p>"; return; }
+      var h="";
+      for(var i=0;i<APPR.length;i++){ var a=APPR[i];
+        var badge = a.isBrokerage ? "<span class='chip st-prog'>Slab &mdash; engine</span>"
+                  : a.isAdvisory ? "<span class='chip st-done'>Advisory</span>"
+                  : "<span class='chip'>Non-advisory</span>";
+        h+="<div class='task' style='border-left-color:#2a6cb0'><div class='tinfo'>"
+         +"<div class='ttext'>"+esc(a.client)+" &middot; "+esc(a.asset)+" / "+esc(a.mode)+"</div>"
+         +"<div class='tmeta'>"+esc(a.advisor)+" &middot; &#8377;"+Number(a.amount).toLocaleString('en-IN')+" &middot; "+esc(a.invDate||a.declaredOn)+" "+badge+"</div></div>"
+         +"<button class='taskopen' data-apid='"+esc(a.id)+"'>Review</button></div>";
+      }
+      box.innerHTML=h;
+    }
+
+     
+    var ATT_OFF=0, ATT_LOADED=false;
+    function getLoc(cb){
+      if(!navigator.geolocation){ cb("",""); return; }
+      navigator.geolocation.getCurrentPosition(
+        function(pos){ cb(pos.coords.latitude, pos.coords.longitude); },
+        function(){ cb("",""); },
+        {timeout:6000, maximumAge:60000, enableHighAccuracy:false}
+      );
+    }
+    function renderAttStrip(a){
+      var box=document.getElementById("attstrip"); if(!box) return;
+      ATT=a||ATT;
+      if(!ATT){ box.innerHTML=""; return; }
+      var h="";
+      if(!ATT.hasIn){
+        h="<span class='attmsg'>You haven't checked in today.</span><button class='attbtn' id='attInBtn' onclick='doCheckIn()'>Check in</button>";
+      } else if(!ATT.hasOut){
+        h="<span class='attok'>&#10003; Checked in at "+esc(ATT.inTime)+"</span><button class='attbtn' id='attOutBtn' onclick='doCheckOut()'>Check out</button>";
+      } else {
+        h="<span class='attok'>&#10003; In "+esc(ATT.inTime)+" &middot; Out "+esc(ATT.outTime)+"</span>";
+      }
+      box.innerHTML=h;
+    }
+    function doCheckIn(){
+      var b=document.getElementById("attInBtn"); if(b){ b.disabled=true; b.textContent="Checking in..."; }
+      getLoc(function(lat,lng){
+        google.script.run.withSuccessHandler(function(res){
+          if(!res||res.error){ alert("Could not check in."); renderAttStrip(ATT); return; }
+          renderAttStrip(res);
+        }).withFailureHandler(function(){ alert("Could not check in."); renderAttStrip(ATT); }).checkIn(TOKEN, lat, lng);
+      });
+    }
+    function hoursSince(ms){
+      if(!ms) return "";
+      var mins=Math.max(0, Math.round((Date.now()-ms)/60000));
+      var h=Math.floor(mins/60), m=mins%60;
+      return (h>0?h+"h ":"")+m+"m";
+    }
+    function doCheckOut(){
+      var dur = (ATT && ATT.inMs) ? hoursSince(ATT.inMs) : "";
+      var msg = dur ? ("Check out now? You've been checked in for "+dur+".") : "Check out now?";
+      if(!confirm(msg)) return;
+      var b=document.getElementById("attOutBtn"); if(b){ b.disabled=true; b.textContent="Checking out..."; }
+      getLoc(function(lat,lng){
+        google.script.run.withSuccessHandler(function(res){
+          if(!res||res.error){ alert("Could not check out ("+((res&&res.error)||"error")+")."); renderAttStrip(ATT); return; }
+          renderAttStrip(res);
+        }).withFailureHandler(function(){ alert("Could not check out."); renderAttStrip(ATT); }).checkOut(TOKEN, lat, lng);
+      });
+    }
+    function loadAttHistory(reset){
+      google.script.run.withSuccessHandler(function(res){
+        var box=document.getElementById("atthist");
+        if(!res||res.error){ box.innerHTML="<p class='muted'>Could not load.</p>"; return; }
+        ATT_LOADED=true;
+        if(reset) box.innerHTML="";
+        if(reset && !res.items.length){ box.innerHTML="<p class='muted'>No attendance recorded yet.</p>"; return; }
+        var h="";
+        for(var i=0;i<res.items.length;i++){ var a=res.items[i];
+          var loc = a.loc ? " &middot; <a href='https://maps.google.com/?q="+esc(a.loc)+"' target='_blank'>location</a>" : "";
+          h+="<div class='attrow'><div class='attinfo'><div class='attd'>"+esc(a.date)+(res.admin?(" &middot; "+esc(a.name)):"")+"</div>"
+           +"<div class='attt'>In "+esc(a.inTime||"-")+" &middot; Out "+esc(a.outTime||"-")+loc+"</div></div>"
+           +"<span class='chip st-done'>"+esc(a.status||"Present")+"</span></div>";
+        }
+        var lm=box.querySelector(".loadmore"); if(lm) lm.remove();
+        box.insertAdjacentHTML("beforeend", h);
+        ATT_OFF += res.items.length;
+        if(res.more) box.insertAdjacentHTML("beforeend","<button class='loadmore' onclick='loadAttHistory(false)'>Load more</button>");
+      }).withFailureHandler(function(){ document.getElementById("atthist").innerHTML="<p class='muted'>Could not load.</p>"; })
+        .getAttendanceHistory(TOKEN, ATT_OFF, 30);
+    }
+
+     
+    var DONE_OFF=0, DONE_LOADED=false, ACT_OFF=0, ACT_LOADED=false, LEADHIST_LOADED=false;
+    var ACT_VIEW='all', ACT_FROM='', ACT_TO='', ACT_REQ=0;
+
+    function taskView(v){
+      document.getElementById("tv-open").classList.toggle("active", v==="open");
+      document.getElementById("tv-done").classList.toggle("active", v==="done");
+      document.getElementById("taskwrap").hidden = (v!=="open");
+      document.getElementById("donewrap").hidden = (v!=="done");
+      if(v==="done" && !DONE_LOADED){ DONE_OFF=0; document.getElementById("donewrap").innerHTML="<p class='muted'>Loading...</p>"; loadDone(true); }
+    }
+    function loadDone(reset){
+      google.script.run.withSuccessHandler(function(res){
+        if(!res||res.error){ document.getElementById("donewrap").innerHTML="<p class='muted'>Could not load.</p>"; return; }
+        DONE_LOADED=true;
+        renderDone(res.items||[], res.more, reset);
+        DONE_OFF += (res.items||[]).length;
+      }).withFailureHandler(function(){ document.getElementById("donewrap").innerHTML="<p class='muted'>Could not load.</p>"; })
+        .getCompletedTasks(TOKEN, DONE_OFF, 20);
+    }
+    function renderDone(items, more, reset){
+      var box=document.getElementById("donewrap");
+      if(reset) box.innerHTML="";
+      if(reset && !items.length){ box.innerHTML="<p class='muted'>No completed tasks yet.</p>"; return; }
+      var h="";
+      for(var i=0;i<items.length;i++){ var t=items[i];
+        h+="<div class='task' style='border-left-color:var(--green)'><div class='tinfo'><div class='ttext'>"+esc(t.note)+"</div>"
+         +"<div class='tmeta'>"+esc(t.client)+" ("+esc(t.code)+") &middot; from "+esc(t.by)+" &middot; "+esc(t.ts)+" <span class='chip st-done'>Done</span></div></div></div>";
+      }
+      
+      var lm=box.querySelector(".loadmore"); if(lm) lm.remove();
+      box.insertAdjacentHTML("beforeend", h);
+      if(more) box.insertAdjacentHTML("beforeend","<button class='loadmore' onclick='loadDone(false)'>Load more</button>");
+    }
+
+    function leadView(v){
+      document.getElementById("lv-active").classList.toggle("active", v==="active");
+      document.getElementById("lv-hist").classList.toggle("active", v==="hist");
+      document.getElementById("leadwrap").hidden = (v!=="active");
+      document.getElementById("leadhist").hidden = (v!=="hist");
+      if(v==="hist" && !LEADHIST_LOADED){
+        document.getElementById("leadhist").innerHTML="<p class='muted'>Loading...</p>";
+        google.script.run.withSuccessHandler(function(res){
+          LEADHIST_LOADED=true;
+          var box=document.getElementById("leadhist");
+          if(!res||res.error){ box.innerHTML="<p class='muted'>Could not load.</p>"; return; }
+          if(!res.leads.length){ box.innerHTML="<p class='muted'>No converted or dropped leads yet.</p>"; return; }
+          var h="";
+          for(var i=0;i<res.leads.length;i++){ var L=res.leads[i];
+            h+="<div class='lrow' style='border-left-color:#9aa3ad;cursor:default'><div class='linfo'><div class='lname'>"+esc(L.name)+"</div>"
+             +"<div class='lmeta'>"+esc(L.source||"")+(L.clientCode?" &middot; "+esc(L.clientCode):"")+(L.owner?" &middot; "+esc(L.owner):"")+"</div></div>"
+             +"<span class='chip "+lstClass(L.status)+"'>"+esc(L.status)+"</span></div>";
+          }
+          box.innerHTML=h;
+        }).withFailureHandler(function(){ document.getElementById("leadhist").innerHTML="<p class='muted'>Could not load.</p>"; })
+          .getLeadHistory(TOKEN);
+      }
+    }
+
+    function actView(v){
+      ACT_VIEW=v;
+      ['all','notes','tasks','sales'].forEach(function(x){ var b=document.getElementById('av-'+x); if(b) b.classList.toggle('active', x===v); });
+      actReload();
+    }
+    function actDate(){ var f=document.getElementById('actFrom'), t=document.getElementById('actTo'); ACT_FROM=f?f.value:''; ACT_TO=t?t.value:''; actReload(); }
+    function fmtDateInput(d){ var m=d.getMonth()+1, day=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day; }
+    function actQuick(which){
+      if(which==='all'){ ACT_FROM=''; ACT_TO=''; }
+      else { var to=new Date(), from=new Date(); if(which==='7'){ from.setDate(from.getDate()-6); } else if(which==='30'){ from.setDate(from.getDate()-29); } ACT_FROM=fmtDateInput(from); ACT_TO=fmtDateInput(to); }
+      var fi=document.getElementById('actFrom'), ti=document.getElementById('actTo'); if(fi) fi.value=ACT_FROM; if(ti) ti.value=ACT_TO;
+      actReload();
+    }
+    function actReload(){ ACT_OFF=0; var box=document.getElementById('actwrap'); if(box) box.innerHTML="<p class='muted'>Loading...</p>"; if(ACT_VIEW==='tasks'){ loadActivityTasks(); } else { loadActivity(true); } }
+    function loadActivity(reset){
+      if(reset) ACT_REQ++;          
+      var gen=ACT_REQ;
+      google.script.run.withSuccessHandler(function(res){
+        if(gen!==ACT_REQ) return;   
+        var box=document.getElementById("actwrap"); if(!box) return;
+        if(!res||res.error){ box.innerHTML="<p class='muted'>Could not load activity.</p>"; return; }
+        ACT_LOADED=true;
+        if(reset) box.innerHTML="";
+        if(reset && !res.items.length){ box.innerHTML="<p class='muted'>No activity"+((ACT_FROM||ACT_TO)?" in that date range":"")+".</p>"; return; }
+        var h="";
+        for(var i=0;i<res.items.length;i++){ var a=res.items[i];
+          var cls = a.kind==="sale"?"sale":(a.kind==="task"?"task":(a.kind==="update"?"st-prog":""));
+          var sb="";
+          if(a.kind==="sale" && a.saleStatus){
+            var ss=String(a.saleStatus).toLowerCase();
+            var inc=(a.incentive===null||a.incentive===undefined)?"":" &middot; &#8377;"+Number(a.incentive).toLocaleString('en-IN');
+            sb = ss==="approved" ? "<span class='chip st-done'>Approved"+inc+"</span>"
+               : ss==="rejected" ? "<span class='chip'>Rejected</span>"
+               : "<span class='chip st-prog'>Pending</span>";
+          }
+          h+="<div class='note "+(a.kind==="sale"?"issale":(a.kind==="task"?"istask":""))+"'><div class='nmeta'><span class='chip "+cls+"'>"+esc(a.label)+"</span> "
+           +esc(a.client)+" ("+esc(a.code)+") &middot; "+esc(a.by)+" &middot; "+esc(a.ts)+" "+sb+"</div><div class='ntext'>"+esc(a.text)+"</div></div>";
+        }
+        var lm=box.querySelector(".loadmore"); if(lm) lm.remove();
+        box.insertAdjacentHTML("beforeend", h);
+        ACT_OFF += res.items.length;
+        if(res.more) box.insertAdjacentHTML("beforeend","<button class='loadmore' onclick='loadActivity(false)'>Load more</button>");
+      }).withFailureHandler(function(){ if(gen!==ACT_REQ) return; document.getElementById("actwrap").innerHTML="<p class='muted'>Could not load activity.</p>"; })
+        .getActivity(TOKEN, ACT_OFF, 25, ACT_VIEW, ACT_FROM, ACT_TO);
+    }
+
+    function loadActivityTasks(){
+      ACT_REQ++; var gen=ACT_REQ;
+      google.script.run.withSuccessHandler(function(res){
+        if(gen!==ACT_REQ) return;
+        var box=document.getElementById("actwrap"); if(!box) return;
+        ACT_LOADED=true;
+        if(!res||res.error){ box.innerHTML="<p class='muted'>Could not load.</p>"; return; }
+        if(!res.items.length){ box.innerHTML="<p class='muted'>No follow-ups or tasks"+((ACT_FROM||ACT_TO)?" in that date range":"")+".</p>"; return; }
+        var h=""; for(var i=0;i<res.items.length;i++){ h+=taskThreadHtml(res.items[i]); }
+        box.innerHTML=h;
+      }).withFailureHandler(function(){ if(gen!==ACT_REQ) return; document.getElementById("actwrap").innerHTML="<p class='muted'>Could not load.</p>"; })
+        .getActivityTasks(TOKEN, ACT_FROM, ACT_TO);
+    }
+    function taskThreadHtml(t){
+      var st = t.status ? " <span class='chip "+stClass(t.status)+"'>"+esc(stLabel(t.status))+"</span>" : "";
+      var due = t.due ? " &middot; due "+esc(t.due) : "";
+      var asg = t.assignee ? " &middot; "+esc(t.assignee) : "";
+      var h="<div class='note istask'><div class='nmeta'><span class='chip task'>Task</span> "+esc(t.client)+" ("+esc(t.code)+")"+asg+due+" &middot; "+esc(t.ts)+st+"</div><div class='ntext'>"+esc(t.text)+"</div>";
+      if(t.updates && t.updates.length){
+        h+="<div class='thread'>";
+        for(var i=0;i<t.updates.length;i++){ var u=t.updates[i]; h+="<div class='tupd'><div class='tupmeta'>"+esc(u.by)+" &middot; "+esc(u.ts)+"</div><div class='tuptext'>"+esc(u.text)+"</div></div>"; }
+        h+="</div>";
+      }
+      h+="</div>";
+      return h;
+    }
+     
+    var ACTIVE_BROKER = null, SEARCH_T = null, OTHER_T = null, LAST_OTHER_Q = "";
+    var KRA_LOADED=false;
+    function loadMyKra(){
+      var box=document.getElementById("krawrap"); if(box) box.innerHTML="<p class='muted'>Loading...</p>";
+      google.script.run.withSuccessHandler(renderKra).withFailureHandler(function(){ var b=document.getElementById("krawrap"); if(b) b.innerHTML="<p class='muted'>Could not load your KRA.</p>"; }).getMyKraClient(TOKEN);
+    }
+    function renderKra(res){
+      KRA_LOADED=true;
+      var box=document.getElementById("krawrap"); if(!box) return;
+      if(!res || res.error){ box.innerHTML="<p class='muted'>Could not load your KRA.</p>"; return; }
+      var h="<style>.kra-h{font-size:13px;font-weight:700;margin:18px 0 6px;color:#1A191A;border-bottom:2px solid #4ABD5C;padding-bottom:4px}.kra-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}.kra-t th{text-align:left;background:#f4f5f6;color:#5b6675;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 8px;border-bottom:1px solid #e4e7ea}.kra-t td{padding:6px 8px;border-bottom:1px solid #e4e7ea;vertical-align:top}.kra-rate{font-weight:700;white-space:nowrap}.kra-note{background:#fff7e6;border:1px solid #ffd591;color:#8a5a00;border-radius:6px;padding:8px 10px;margin:8px 0;font-size:12px}.kra-hint{color:#8a8f98;font-size:11px}</style>";
+      if(res.hasSalary){
+        h+="<div style='background:#1A191A;color:#fff;border-radius:10px;padding:14px 16px;margin:4px 0 6px'>";
+        h+="<div style='font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#9aa0a6'>Merits this month</div>";
+        h+="<div style='font-size:24px;font-weight:800;margin-top:2px'>"+esc(res.totalMeritsLabel)+" <span style='font-size:13px;font-weight:600;color:#9aa0a6'>/ "+esc(res.meritTargetLabel)+" target</span></div>";
+        h+="<div style='font-size:12px;color:#c9ccd1;margin-top:3px'>target "+esc(res.targetMultLabel)+" salary &middot; cutoff "+esc(res.cutoffLabel)+" merits &middot; &#8377;100 = 1 merit</div></div>";
+        var pc=Math.min(100,res.pctOfTarget||0);
+        h+="<div style='margin-top:6px'><div style='height:10px;background:#e4e7ea;border-radius:6px;overflow:hidden'><div style='height:10px;width:"+pc+"%;background:#4ABD5C'></div></div><div class='kra-hint' style='margin-top:4px'><b>"+esc(res.pctOfTarget)+"%</b> of your merit target this month</div></div>";
+        if(res.admissible){ h+="<div style='margin-top:8px;background:#e9f9ee;border:1px solid #4ABD5C;color:#1f7a3a;border-radius:6px;padding:8px 10px;font-size:12px;font-weight:600'>&#10003; Cleared your target &mdash; admissible.</div>"; }
+        else { h+="<div style='margin-top:8px;background:#fff7e6;border:1px solid #ffd591;color:#8a5a00;border-radius:6px;padding:8px 10px;font-size:12px'>"+(res.aboveCutoff?"Above the cutoff &mdash; ":"Below the cutoff &mdash; ")+"<b>"+esc(res.shortfallLabel)+"</b> more merits to clear the target.</div>"; }
+      }
+      else { h+="<div class='kra-note'>Set your salary in the roster to see your targets.</div>"; }
+      h+="<p class='sub'>role: <b>"+esc(res.role||"Not set")+"</b></p>";
+      if(!res.roleKnown){ h+="<div class='kra-note'>Your role isn't set yet, so your exact advisory rate can't be shown below. Ask the admin to set your role in the roster.</div>"; }
+      if(res.hasSalary){
+        h+="<div class='kra-h'>Volume &middot; achieved this month (approved sales)</div>";
+        h+="<table class='kra-t'><tr><th>Area</th><th>Target</th><th>Achieved</th></tr>";
+        var T=res.targets||[];
+        for(var g=0;g<T.length;g++){ h+="<tr><td><b>"+esc(T[g].label)+"</b></td><td class='kra-rate'>"+esc(T[g].target)+"</td><td class='kra-rate'>"+esc(T[g].achieved)+"</td></tr>"; }
+        h+="</table>";
+        h+="<p class='kra-hint'>New AUM &amp; SIP are summed live from your approved sales; brokerage comes from the engine. Merits (above) aggregate the value across all products &mdash; some (e.g. margin increase) add volume but no merit. Clear the target and you can set your own targets in other products.</p>";
+      }
+      h+="<div class='kra-h'>How you earn</div>";
+      h+="<table class='kra-t'><tr><th>Product</th><th>How it pays</th><th>Your rate</th><th>Merits</th></tr>";
+      var R=res.rules||[];
+      if(!R.length){ h+="<tr><td colspan='4' class='muted'>No product rules configured.</td></tr>"; }
+      for(var i=0;i<R.length;i++){ var r=R[i];
+        h+="<tr><td><b>"+esc(r.product)+"</b>"+(r.hint?"<div class='kra-hint'>capture: "+esc(r.hint)+"</div>":"")+"</td><td>"+esc(r.pays)+"</td><td class='kra-rate'>"+esc(r.rate)+"</td><td>"+esc(r.merits)+"</td></tr>";
+      }
+      h+="</table>";
+      h+="<div class='kra-h'>Brokerage slab</div>";
+      h+="<table class='kra-t'><tr><th>Your x (brokerage &divide; salary)</th><th>Rate on advisory brokerage</th></tr>";
+      var S=res.slab||[];
+      for(var j=0;j<S.length;j++){ h+="<tr><td>"+esc(S[j].band)+"</td><td class='kra-rate'>"+esc(S[j].pct)+"</td></tr>"; }
+      h+="</table>";
+      if(res.slabNote){ h+="<div class='kra-note'>"+esc(res.slabNote)+"</div>"; }
+      box.innerHTML=h;
+    }
+    function showSection(name){
+      ["clients","tasks","leads","activity","attendance","kra","approvals","employees","taskcentre","campaigns"].forEach(function(x){
+        var sec=document.getElementById("sec-"+x); if(sec) sec.hidden=(x!==name);
+        var nav=document.getElementById("nav-"+x); if(nav) nav.classList.toggle("active", x===name);
+      });
+      var app=document.getElementById("app"); if(app && window.innerWidth<=760) app.classList.remove("sideopen");
+      if(name==="activity" && !ACT_LOADED){ actReload(); }
+      if(name==="attendance" && !ATT_LOADED){ ATT_OFF=0; document.getElementById("atthist").innerHTML="<p class='muted'>Loading...</p>"; loadAttHistory(true); }
+      if(name==="kra" && !KRA_LOADED){ loadMyKra(); }
+      if(name==="approvals"){ apprView("pending"); document.getElementById("apprwrap").innerHTML="<p class='muted'>Loading...</p>"; loadApprovals(); }
+      if(name==="employees"){ closeProfile(); loadEmployees(); }
+      if(name==="taskcentre"){ loadTasks(); }
+      if(name==="campaigns"){ var cd=document.getElementById("cmp-detail"); if(cd) cd.hidden=true; var cl=document.getElementById("cmp-list"); if(cl) cl.hidden=false; loadCampaigns(); }
+    }
+    function toggleSide(){ var app=document.getElementById("app"); if(app) app.classList.toggle("sideopen"); }
+    function showBroker(btn){
+      ACTIVE_BROKER = btn.getAttribute("data-broker");
+      var tabs=document.querySelectorAll(".btab");
+      for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle("active", tabs[i]===btn);
+      updateClientView();
+    }
+    function onSearch(){ clearTimeout(SEARCH_T); SEARCH_T=setTimeout(updateClientView,120); }
+    function updateClientView(){
+      var box=document.getElementById("csearch"); if(!box) return;
+      var q=box.value.trim().toLowerCase(); var searching=q.length>0;
+      var btabs=document.getElementById("btabs"); if(btabs) btabs.style.display = searching ? "none" : "flex";
+      var panels=document.querySelectorAll(".bpanel"); var total=0;
+      for(var pi=0;pi<panels.length;pi++){
+        var panel=panels[pi];
+        var brokerActive = searching || panel.getAttribute("data-broker")===ACTIVE_BROKER;
+        var groups=panel.querySelectorAll("details.bgrp"); var anyPanel=false;
+        for(var gi=0;gi<groups.length;gi++){
+          var grp=groups[gi]; var rows=grp.querySelectorAll("tr.crow"); var anyGrp=false;
+          for(var ri=0;ri<rows.length;ri++){
+            var row=rows[ri];
+            var match = !searching || ((row.getAttribute("data-name")+" "+row.getAttribute("data-code")).toLowerCase().indexOf(q)!==-1);
+            row.style.display = match ? "" : "none";
+            if(match){ anyGrp=true; total++; }
+          }
+          grp.style.display = (brokerActive && anyGrp) ? "" : "none";
+          if(searching && anyGrp) grp.open=true;
+          if(brokerActive && anyGrp) anyPanel=true;
+        }
+        panel.hidden = !(brokerActive && anyPanel);
+      }
+      var cc=document.getElementById("ccount"); if(cc) cc.textContent = searching ? (total+" match"+(total===1?"":"es")) : "";
+      
+      var other=document.getElementById("otherResults");
+      if(other){
+        if(q.length>=3){
+          clearTimeout(OTHER_T);
+          OTHER_T=setTimeout(function(){ runOtherSearch(q); }, 350);
+        } else {
+          other.innerHTML=""; LAST_OTHER_Q="";
+        }
+      }
+    }
+    function runOtherSearch(q){
+      if(q===LAST_OTHER_Q) return;
+      LAST_OTHER_Q=q;
+      var other=document.getElementById("otherResults"); if(!other) return;
+      other.innerHTML="<p class='muted' style='padding:10px 2px'>Searching all clients&hellip;</p>";
+      google.script.run.withSuccessHandler(function(res){ renderOther(res,q); })
+        .withFailureHandler(function(){ var o=document.getElementById("otherResults"); if(o) o.innerHTML="<p class='muted' style='padding:10px 2px'>Could not search right now.</p>"; })
+        .searchAllClients(TOKEN, q);
+    }
+    function renderOther(res, q){
+      var other=document.getElementById("otherResults"); if(!other) return;
+      var box=document.getElementById("csearch");
+      if(box && box.value.trim().toLowerCase()!==q) return;   
+      var list=(res&&res.clients)||[], shown=[];
+      for(var i=0;i<list.length;i++){ if(!list[i].mine) shown.push(list[i]); }
+      if(!shown.length){ other.innerHTML=""; return; }
+      var h="<div class='otherhead'>Other clients &middot; not in your list ("+shown.length+")</div><div class='tablebox'><table><thead><tr><th>Client code</th><th>Name</th><th>Platform</th></tr></thead><tbody>";
+      for(var j=0;j<shown.length;j++){
+        var c=shown[j];
+        h+="<tr class='crow orow' data-code='"+esc(c.code)+"' data-name='"+esc(c.name)+"'><td>"+esc(c.code)+"</td><td>"+esc(c.name)+"</td><td class='muted'>"+esc(c.platform||"")+"</td></tr>";
+      }
+      h+="</tbody></table></div>";
+      other.innerHTML=h;
+    }
+
+     
+    function openQuick(){ var c=document.getElementById("qCode"); if(c) c.value=""; document.getElementById("qoverlay").style.display="block"; document.getElementById("qdrawer").classList.add("open"); }
+    function closeQuick(){ document.getElementById("qoverlay").style.display="none"; document.getElementById("qdrawer").classList.remove("open"); }
+    function submitQuick(){
+      var code=document.getElementById("qCode").value.trim();
+      if(!code){ alert("Enter a client code."); return; }
+      closeQuick();
+      openClient(code.toUpperCase(), code.toUpperCase());
+    }
+
+    document.addEventListener("click", function(ev){
+      var b=ev.target;
+      if(!b) return;
+      var erow = b.closest ? b.closest(".emprow") : null;
+      if(erow){ openEmployeeProfile(erow.getAttribute("data-empid")); return; }
+      var ccard = b.closest ? b.closest(".cmpcard") : null;
+      if(ccard){ openCampaign(ccard.getAttribute("data-cid")); return; }
+      var cmem = b.closest ? b.closest(".cmpmem") : null;
+      if(cmem){ openMember(cmem.getAttribute("data-code")); return; }
+      var tctab = b.closest ? b.closest(".tctab") : null;
+      if(tctab){ tcTab(tctab.getAttribute("data-tab")); return; }
+      if(b.classList && b.classList.contains("taskopen") && b.getAttribute("data-apid")){ openApproval(b.getAttribute("data-apid")); return; }
+      if(b.classList && b.classList.contains("taskopen")){ openTask(b.getAttribute("data-eid")); return; }
+      if(b.classList && b.classList.contains("taskcomplete")){ openTask(b.getAttribute("data-eid"), "Done"); return; }
+      if(b.classList && b.classList.contains("taskdone")){
+        b.disabled=true; b.textContent="...";
+        google.script.run.withSuccessHandler(function(res){ if(res&&res.actions) renderActions(res.actions); else loadActions(); })
+          .withFailureHandler(function(){ b.disabled=false; b.textContent="Done"; alert("Could not update the item."); })
+          .completeEntry(TOKEN, b.getAttribute("data-eid"));
+        return;
+      }
+      var lr = b.closest ? b.closest(".lrow") : null;
+      if(lr){ openLead(lr.getAttribute("data-id"), lr.getAttribute("data-name")); return; }
+      var tr = b.closest ? b.closest("tr.crow") : null;
+      if(tr){ openClient(tr.getAttribute("data-code"), tr.getAttribute("data-name")); }
+    });
+
+    (function(){
+      var amt=document.getElementById("sAmount"); if(amt){ amt.addEventListener("input", updateAnnual); amt.addEventListener("input", prefillNew); }
+      var nw=document.getElementById("sNewAmount"); if(nw) nw.addEventListener("input", function(){ nw.dataset.touched="1"; newHint(); });
+      var frq=document.getElementById("sFreq"); if(frq){ frq.addEventListener("change", updateAnnual); frq.addEventListener("change", newHint); }
+    })();
+
+    loadActions();
+    renderLeads(LEADS);
+    (function(){ var bt=document.querySelectorAll(".btab"); if(bt.length) ACTIVE_BROKER=bt[0].getAttribute("data-broker"); updateClientView(); })();
+    renderAttStrip(ATT);
+    initApprovals();
+    buildProductDropdown();
+    showSection("clients");
+  </script><div id="pwoverlay" onclick="closePass()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20"></div>
+<div id="pwdrawer" style="display:none;position:fixed;top:0;right:0;height:100%;width:410px;max-width:94vw;background:var(--card);box-shadow:-4px 0 22px rgba(0,0,0,.2);z-index:21;flex-direction:column"><div class="dhead"><span>Change password</span><button class="dx" onclick="closePass()">&times;</button></div><div class="dbody"><label class="slabel">Current password</label><input id="pwOld" class="dfield" type="password" autocomplete="current-password"><label class="slabel">New password</label><input id="pwNew" class="dfield" type="password" autocomplete="new-password"><p class="sub">8 or more characters, with letters and a number.</p><div id="pwMsg" class="muted" style="margin:8px 0"></div><button class="primary" onclick="savePass()">Save</button></div></div>
+<script>
+function openPass(){ document.getElementById("pwOld").value="";document.getElementById("pwNew").value="";document.getElementById("pwMsg").textContent="";document.getElementById("pwoverlay").style.display="block";document.getElementById("pwdrawer").style.display="flex"; }
+function closePass(){ document.getElementById("pwoverlay").style.display="none";document.getElementById("pwdrawer").style.display="none"; }
+function savePass(){ fetch("/api/auth/prefs",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({current:document.getElementById("pwOld").value,password:document.getElementById("pwNew").value})}).then(function(r){return r.json().then(function(j){document.getElementById("pwMsg").textContent=r.ok?"Saved.":(j.error||"Could not save.");if(r.ok)setTimeout(closePass,900);});}); }
+function signOut(){ fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.href="/";}); }
+</script></body></html>

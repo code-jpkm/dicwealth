@@ -32,6 +32,7 @@ try {
   ok('not signed in: no user', (await get('/auth/me', 'nobody')).data.user === null);
   ok('wrong password is refused', (await post('/auth/login', { email: 'admin@dicwealth.com', password: 'nope' })).status === 401);
   ok('admin signs in', (await post('/auth/login', { email: 'admin@dicwealth.com', password: 'admin@123' })).status === 200);
+  ok('staff view switched to the full portal, so every module can be tested in each role', (await act('set.rules', { section: 'staff', panel: 'portal', __note: 'test' })).status === 200);
   const me = (await get('/auth/me')).data; ok('admin sees every module', me.user?.role === 'admin' && Object.keys(me.modules).length >= 20, Object.keys(me.modules || {}).length);
   ok('entity API refuses without a session', (await get('/e/clients', 'nobody')).status === 401);
   const home = await get('/home'); ok('home', home.status === 200 && home.data.widgets.length > 3, JSON.stringify(home.data).slice(0, 200));

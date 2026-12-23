@@ -8,6 +8,9 @@ export const DEFAULT_RULES = {
     slab: [[0, 0], [3, 0.03], [5, 0.04], [10, 0.05], [15, 0.06], [20, 0.07], [25, 0.08], [30, 0.09]], // x lower bound, % on advisory brokerage
     brokerageMeritPer1000: 6,
     selfAcquiredCountsAs: 'acquisition',
+    // The acquirer's share. Motilal Oswal: rate / divisor x DIC's own share (gross less the broker's sharing); the personal
+    // rate is quoted on gross at a 70% payout, hence 0.7. Bahubali: the file already carries it (the Share column).
+    acquirerShare: { method: 'dic-share', divisor: 0.7 }, // method 'gross' = the old workbook way: rate x gross
     cycle: 'half-monthly', // first 15 days, then full month less the first close
     bahubali: { brokerCut: 0.25, ownShare: 0.75, firmCodes: [], inIncentive: false }, // firmCodes: acquirer codes that are the firm itself (set from the data at seed); inIncentive: off until the file layout is confirmed
     saleBase: { monthly: 12, weekly: 52 },
@@ -36,6 +39,7 @@ export const DEFAULT_RULES = {
     footer: 'AMFI Registered Mutual Fund Distributor. Mutual fund investments are subject to market risks, read all scheme related documents carefully.',
   },
   hr: { shiftStart: '10:00', shiftEnd: '18:30', graceMin: 15, geofenceMeters: 150, office: { lat: 23.5204, lng: 87.3119, name: 'Head office' }, autoCloseAt: '23:00', trackEveryMin: 5, locationRetentionDays: 90, selfieRequired: false, faceMatch: 'review' },
+  staff: { panel: 'dashboard' }, // what everyone except the admin sees: 'dashboard' (the CRM dashboard only) or 'portal' (every module of their role)
   security: { exportRowLimit: 200, revealNeedsReason: true, leaverWatchDays: 90 },
   goals: { paths: 2000, assets: { equity: { ret: 0.12, vol: 0.18 }, debt: { ret: 0.07, vol: 0.04 }, gold: { ret: 0.08, vol: 0.14 } }, inflation: 0.06, core: 0.7, satellite: 0.3 },
   tax: { ltcgExempt: 125000, ltcgRate: 0.125, stcgRate: 0.2 },

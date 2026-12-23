@@ -26,11 +26,19 @@ const cl = await col('clients').find({});
 ok('Client AUM adds up to account AUM (no asset counted twice)', Math.abs(sum(cl, (c) => c.aumMf) - sum(mf, (a) => a.aum)) < 1 && Math.abs(sum(cl, (c) => c.aumEquity) - sum(await col('accounts').find({ book: { $in: ['MO', 'BAH'] } }), (a) => a.aum)) < 1);
 ok('Exactly one admin: admin@dicwealth.com', (await col('users').find({ role: 'admin' })).length === 1 && (await col('users').findOne({ role: 'admin' })).email === (process.env.ADMIN_EMAIL || 'admin@dicwealth.com'));
 ok('Roster 43 people, loaded once', await n('employees') === 43);
-ok('Sales 255, notes and tasks 2,227, leads 58, new clients 14, attendance 204', await n('sales') === 255 && (await n('notes')) + (await n('tasks')) === 2227 && await n('leads') === 58 && await n('onboarding') === 14 && await n('attendance') === 204);
+ok('Sheet of 21 Dec 2026: sales 266, notes and tasks 2,554, leads 59, new clients 17, attendance 243', await n('sales') === 266 && (await n('notes')) + (await n('tasks')) === 2554 && await n('leads') === 59 && await n('onboarding') === 17 && await n('attendance') === 243);
 ok('Campaign members 5,945 = loaded + archived orphans (1,590)', (await n('campaign_members')) + (await n('archive_rows', { kind: 'campaign_members_without_campaign' })) === 5945 && await n('archive_rows') === 1590);
 ok('No access tokens or links from the roster were stored', (await col('employees').find({})).every((e) => !('token' in e) && !('link' in e)));
 
+// The workbook paid the acquirer's rate on gross brokerage; it is reproduced with that method, then today's formula is checked.
+const { setSetting: setS, getSetting: getS } = await import('../server/db.js'); const liveRules = await getS('rules');
+await setS('rules', { ...liveRules, incentive: { ...liveRules.incentive, acquirerShare: { method: 'gross', divisor: 0.7 } } });
 const r = await computePeriod('2026-10');
+await setS('rules', liveRules);
+{ const q = await computePeriod('2026-10'); const jay = q.people.find((p) => p.code === 'fc08'); const li = (await col('brokerage_lines').find({ period: '2026-10', book: 'MO' })); const acc = new Map((await col('accounts').find({ book: 'MO', acquirerId: 'fc08' })).map((a) => [a.code, a])); const mineL = li.filter((l) => acc.has(l.clientCode));
+  const dic = sum(mineL, (l) => num(l.total) - num(l.brokerShare)); ok('Motilal Oswal acquirer share = rate / 0.7 x (gross - broker sharing)', Math.abs(jay.acquisitionPayout - (0.21 / 0.7) * dic) < 0.01, `Jay Bhagat: 0.21 / 0.7 x Rs ${round2(dic)} = Rs ${jay.acquisitionPayout} (gross method: Rs ${r.people.find((p) => p.code === 'fc08').acquisitionPayout})`);
+  ok('The acquirer share by client adds up to the person\'s payout', Math.abs(sum(q.profit.filter((p) => p.book === 'MO' && p.acquirerId === 'fc08'), (p) => p.acquirerShare) - jay.acquisitionPayout) < 1);
+  const bl = Object.fromEntries((await col('brokerage_lines').find({ period: '2026-10', book: 'BAH' })).map((l) => [l.clientCode, l])); const ext = q.profit.filter((p) => p.book === 'BAH' && p.remisier); ok('Bahubali acquirer share is the Share column of the file', ext.length > 0 && ext.every((p) => Math.abs(p.acquirerShare - num(bl[p.clientCode].share)) < 0.03), `${ext.length} clients`); }
 ok('October 2026 Motilal Oswal brokerage = Rs 21,56,281.38', Math.abs(r.grossByBook.MO - 2156281.38) < 0.005, String(r.grossByBook.MO));
 ok('October 2026 Bahubali brokerage = Rs 26,41,300.99', Math.abs(r.grossByBook.BAH - 2641300.99) < 0.005, String(r.grossByBook.BAH));
 const sales = await col('sales').find({});

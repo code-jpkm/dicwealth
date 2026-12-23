@@ -25,6 +25,7 @@ async function call(method, url, body, who, extra = {}) { const res = await fetc
 try {
   // ---- sign in as the admin and make an advisor and a second advisor
   let r = await call('POST', '/api/auth/login', { email: 'admin@dicwealth.com', password: 'admin@123' }, 'admin'); ok('Admin signs in', r.status === 200);
+  await call('POST', '/api/act/set.rules', { section: 'staff', panel: 'portal', __note: 'test' }, 'admin'); // the wider surface is the one to attack; test-panel.mjs covers the dashboard
   const cookieFlags = r.raw.join(' '); ok('The session cookie cannot be read by page script, is not sent cross-site, and travels only over https', /HttpOnly/i.test(cookieFlags) && /SameSite=Lax/i.test(cookieFlags) && /Secure/i.test(cookieFlags), cookieFlags.replace(/ws_token=[^;]+/, 'ws_token=…'));
   const emps = (await call('GET', '/api/e/employees?limit=200', undefined, 'admin')).data.rows.filter((e) => e.status === 'Active' && e.type === 'Employee'); const clientsA = (await call('GET', '/api/e/clients?limit=50&sort=-aumTotal', undefined, 'admin')).data.rows;
   const advA = emps.find((e) => clientsA.some((c) => c.advisorId === e.code)); const advB = emps.find((e) => e.code !== advA.code && clientsA.some((c) => c.advisorId === e.code));

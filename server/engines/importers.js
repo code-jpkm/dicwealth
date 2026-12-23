@@ -90,13 +90,15 @@ const SYNC = {
   leads: ['createdOn', 'ownerId', 'name', 'mobile', 'email', 'source', 'interest', 'status', 'clientCode', 'remarks'],
   onboarding: ['openedOn', 'clientCode', 'clientName', 'pan', 'platform', 'advisorId', 'acquirerId', 'ownerId', 'leadSource', 'referredBy', 'remarks', 'stage'],
   sales: null, // every field the sheet gives except the sale id
-  notes: ['at', 'type', 'clientCode', 'authorId', 'note', 'channel'],
-  tasks: ['title', 'detail', 'ownerId', 'byId', 'status', 'due', 'priority', 'clientCode'],
+  notes: ['at', 'type', 'clientCode', 'authorId', 'note', 'channel', 'taskRef', 'status', 'due', 'dueTime', 'assigneeId'],
+  tasks: ['title', 'detail', 'ownerId', 'byId', 'status', 'due', 'dueTime', 'kind', 'priority', 'clientCode'],
 };
 // Identity numbers are never copied into the snapshot in the clear: a keyed hash is enough to see a change.
 const HASHED = new Set(['pan']);
 const hkey = (v) => (v ? `h:${crypto.createHmac('sha256', process.env.ENCRYPTION_KEY || 'snapshot').update(String(v)).digest('base64url').slice(0, 16)}` : '');
 const norm = (f, v) => (HASHED.has(f) ? (String(v || '').startsWith('h:') ? String(v) : hkey(v)) : v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+// the time of day in a date cell ('' when it holds a date only)
+const timeOf = (v) => { const s = String(anyToIsoDate(v, true) || '').slice(11, 16); return s === '00:00' ? '' : s; };
 export const snapOf = (doc, fields) => Object.fromEntries(fields.map((f) => [f, HASHED.has(f) ? norm(f, doc[f]) : doc[f] ?? '']));
 // ex: the row in the app; doc: the same row as the sheet has it now. Returns the patch to write (or null).
 export function merge(ex, doc, fields) {
@@ -302,13 +304,13 @@ const IMPORT = {
       const code = t.g(r, 'client code').replace(/\.0$/, '');
       if (/^(yes|true|1)$/i.test(t.g(r, 'is task'))) {
         if (seenT.has(entryId)) continue; seenT.add(entryId);
-        const d = { title: text.slice(0, 140) || 'Task', detail: text.length > 140 ? text : '', ownerId: (t.g(r, 'assignee id') || t.g(r, 'author id')).toLowerCase(), byId: t.g(r, 'author id').toLowerCase(), status: ({ open: 'Open', done: 'Done', 'in progress': 'In progress' })[lc(t.g(r, 'status'))] || 'Open', due: anyToIsoDate(t.raw(r, 'due')), priority: titleCase(t.g(r, 'priority')) || 'Normal', clientCode: code };
+        const d = { title: text.slice(0, 140) || 'Task', detail: text.length > 140 ? text : '', ownerId: (t.g(r, 'assignee id') || t.g(r, 'author id')).toLowerCase(), byId: t.g(r, 'author id').toLowerCase(), status: ({ open: 'Open', done: 'Done', 'in progress': 'In progress' })[lc(t.g(r, 'status'))] || 'Open', due: anyToIsoDate(t.raw(r, 'due')), dueTime: timeOf(t.raw(r, 'due')), kind: 'Task', priority: titleCase(t.g(r, 'priority')) || 'Normal', clientCode: code };
         const ex = haveT.get(entryId);
         if (!ex) { tasks.push({ entryId, ...d, source: 'CRM sheet', createdAt: at ? `${at}+05:30` : now(), sheet: snapOf(d, SYNC.tasks) }); continue; }
         const m = merge(ex, d, SYNC.tasks); if (m.set) setsT.push([ex._id, m.set]); note(nt, m, `task ${d.title.slice(0, 40)}`);
       } else {
         if (seenN.has(entryId)) continue; seenN.add(entryId);
-        const d = { at, type: t.g(r, 'type') || 'Note', clientCode: code, authorId: t.g(r, 'author id').toLowerCase(), note: text, channel: t.g(r, 'channel') };
+        const d = { at, type: t.g(r, 'type') || 'Note', clientCode: code, authorId: t.g(r, 'author id').toLowerCase(), note: text, channel: t.g(r, 'channel'), taskRef: t.g(r, 'task ref'), status: t.g(r, 'status'), due: anyToIsoDate(t.raw(r, 'due')), dueTime: timeOf(t.raw(r, 'due')), assigneeId: t.g(r, 'assignee id').toLowerCase() };
         const ex = haveN.get(entryId);
         if (!ex) { notes.push({ entryId, ...d, sheet: snapOf(d, SYNC.notes) }); continue; }
         const m = merge(ex, d, SYNC.notes); if (m.set) setsN.push([ex._id, m.set]); note(nn, m, `note ${code}`);

@@ -24,6 +24,13 @@ export async function saveRules(next, user, note, from) {
   await setSetting('rule_versions', versions); await setSetting('rules', { ...next, version });
   return version;
 }
+// What an acquirer earns on Motilal Oswal brokerage: rate / 0.7 x (gross - broker's sharing). One place for the formula.
+export function acquirerShareMo(rate, gross, brokerShare, R = DEFAULT_RULES.incentive) {
+  const A = R.acquirerShare || DEFAULT_RULES.incentive.acquirerShare; if (A.method === 'gross') return num(rate) * num(gross);
+  return (num(rate) / (num(A.divisor) || 0.7)) * (num(gross) - num(brokerShare));
+}
+// The rate in force in a month: the newest one whose From date is not after the month's end.
+export const ratesFor = async (period) => Object.fromEntries((await col('rates').find({})).filter((r) => !r.from || r.from <= `${period}-31`).sort((a, b) => String(a.from || '').localeCompare(String(b.from || ''))).map((r) => [r.employeeCode, r]));
 const mapOf = async (period) => {
   const snap = await col('map_snapshots').findOne({ period });
   if (snap) return { map: snap.map, frozen: true };
@@ -52,11 +59,11 @@ export async function computePeriod(period, part = 'Full month') {
   const rules = await getRules(period); const R = rules.incentive;
   const { map, frozen } = await mapOf(period);
   const emps = await col('employees').find({}); const E = Object.fromEntries(emps.map((e) => [e.code, e]));
-  const rates = Object.fromEntries((await col('rates').find({})).map((r) => [r.employeeCode, r]));
+  const rates = await ratesFor(period);
   let lines = await col('brokerage_lines').find({ period });
   if (part === 'First 15 days') lines = lines.filter((l) => l.book === 'BAH' ? false : l.date <= `${period}-15`);
   const products = await col('products').find({ kind: 'rule' });
-  const P = {}; const person = (c) => (P[c] = P[c] || { code: c, name: E[c]?.name || c, job: E[c]?.job || '', salary: num(E[c]?.salary), onRoster: !!E[c], advGross: 0, advNet: 0, acqGross: 0, acqNet: 0, bahAdvGross: 0, bahDic: 0, saleIncentive: 0, saleMerits: 0, newAum: 0, newSip: 0, clients: new Set() });
+  const P = {}; const person = (c) => (P[c] = P[c] || { code: c, name: E[c]?.name || c, job: E[c]?.job || '', salary: num(E[c]?.salary), onRoster: !!E[c], advGross: 0, advNet: 0, acqGross: 0, acqNet: 0, moAcqGross: 0, moAcqBroker: 0, bahAcqShare: 0, bahAdvGross: 0, bahDic: 0, saleIncentive: 0, saleMerits: 0, newAum: 0, newSip: 0, clients: new Set() });
   const C = {}; let unmapped = 0; const unmappedClients = []; const notOnRoster = new Set();
   const firm = new Set(R.bahubali.firmCodes || []);
   for (const l of lines) {
@@ -71,11 +78,12 @@ export async function computePeriod(period, part = 'Full month') {
       // own clients: the firm keeps the whole share the broker passes on; others: the broker's net less its cut is the firm's, the rest is the remisier's
       c.firmNet = own ? c.share : c.net - c.brokerShare; c.remisier = own ? 0 : c.gross - c.brokerShare - c.firmNet;
       if (a && a !== q) { const p = person(a); p.bahAdvGross += c.gross; p.bahDic += c.firmNet; if (R.bahubali.inIncentive) { p.advGross += c.gross; p.advNet += c.firmNet; p.clients.add(c.clientCode); } }
+      if (q && !own) person(q).bahAcqShare += c.remisier; // the acquirer's share as the Bahubali file gives it
       if (q && R.bahubali.inIncentive) { const p = person(q); p.acqGross += c.gross; p.acqNet += c.firmNet; }
     } else {
       c.firmNet = c.gross - c.brokerShare;
       if (a && a !== q) { const p = person(a); p.advGross += c.gross; p.advNet += c.firmNet; p.clients.add(c.clientCode); }
-      if (q) { const p = person(q); p.acqGross += c.gross; p.acqNet += c.firmNet; p.clients.add(c.clientCode); }
+      if (q) { const p = person(q); p.acqGross += c.gross; p.acqNet += c.firmNet; p.moAcqGross += c.gross; p.moAcqBroker += c.brokerShare; p.clients.add(c.clientCode); }
     }
     if (!a && !q) { unmapped += c.gross; unmappedClients.push({ book: c.book, clientCode: c.clientCode, gross: round2(c.gross) }); }
     for (const x of [a, q]) if (x && !E[x]) notOnRoster.add(x);
@@ -99,16 +107,17 @@ export async function computePeriod(period, part = 'Full month') {
     const brokerageMerits = round2(((p.advGross + p.acqGross) / 1000) * R.brokerageMeritPer1000);
     const merits = round2(brokerageMerits + p.saleMerits); const meritTarget = round2((num(k.meritTarget) * p.salary) / 100); const cutoff = round2((num(k.incentiveCutoff) * p.salary) / 100);
     const admissible = !p.salary || !cutoff || merits >= cutoff;
-    const advisoryPayout = round2(adv * slab); const acquisitionPayout = round2(acq * rate);
+    const advisoryPayout = round2(adv * slab); const acquisitionPayout = round2(acquirerShareMo(rate, p.moAcqGross, p.moAcqBroker, R) + (R.bahubali.inIncentive ? p.bahAcqShare : 0));
     const gross = round2(advisoryPayout + acquisitionPayout + p.saleIncentive);
-    people.push({ code: p.code, name: p.name, job: p.job, onRoster: p.onRoster, hasSalary: !!p.salary, advisory: round2(adv), acquisition: round2(acq), total: round2(total), advGross: round2(p.advGross), acqGross: round2(p.acqGross), advNet: round2(p.advNet), acqNet: round2(p.acqNet), bahAdvGross: round2(p.bahAdvGross), bahCut: round2(p.bahAdvGross * R.bahubali.brokerCut), bahDic: round2(p.bahDic), x: round2(x), slab, nextSlabAt: next ? next[0] : null, nextSlabPct: next ? next[1] : null, gapToNext: next && p.salary ? round2(next[0] * p.salary - total) : null, rate, advisoryPayout, acquisitionPayout, saleIncentive: round2(p.saleIncentive), brokerageMerits, saleMerits: round2(p.saleMerits), merits, meritTarget, cutoff, admissible, newAum: round2(p.newAum), newSip: round2(p.newSip), targets: { brokerage: num(k.brokerageX) * p.salary, newAum: num(k.newAumX) * p.salary, sip: num(k.sipX) * p.salary }, payout: admissible ? gross : 0, held: admissible ? 0 : gross, clients: p.clients.size });
+    people.push({ code: p.code, name: p.name, job: p.job, onRoster: p.onRoster, hasSalary: !!p.salary, advisory: round2(adv), acquisition: round2(acq), total: round2(total), advGross: round2(p.advGross), acqGross: round2(p.acqGross), advNet: round2(p.advNet), acqNet: round2(p.acqNet), acqDicShare: round2(p.moAcqGross - p.moAcqBroker), acqBroker: round2(p.moAcqBroker), moAcqGross: round2(p.moAcqGross), bahAcqShare: round2(p.bahAcqShare), bahAdvGross: round2(p.bahAdvGross), bahCut: round2(p.bahAdvGross * R.bahubali.brokerCut), bahDic: round2(p.bahDic), x: round2(x), slab, nextSlabAt: next ? next[0] : null, nextSlabPct: next ? next[1] : null, gapToNext: next && p.salary ? round2(next[0] * p.salary - total) : null, rate, advisoryPayout, acquisitionPayout, saleIncentive: round2(p.saleIncentive), brokerageMerits, saleMerits: round2(p.saleMerits), merits, meritTarget, cutoff, admissible, newAum: round2(p.newAum), newSip: round2(p.newSip), targets: { brokerage: num(k.brokerageX) * p.salary, newAum: num(k.newAumX) * p.salary, sip: num(k.sipX) * p.salary }, payout: admissible ? gross : 0, held: admissible ? 0 : gross, clients: p.clients.size });
   }
   const S = Object.fromEntries(people.map((p) => [p.code, p]));
   const profit = Object.values(C).map((c) => {
     const base = useNet ? c.firmNet : c.gross; const a = c.advisorId; const q = c.acquirerId;
     const advOn = c.book === 'MO' || R.bahubali.inIncentive;
-    const advisoryCost = advOn && a && a !== q ? base * (S[a]?.slab || 0) : 0; const acquisitionCost = advOn && q ? base * num(rates[q]?.acqEquity) : 0;
-    return { period, book: c.book, clientCode: c.clientCode, clientName: c.clientName, advisorId: a, acquirerId: q, gross: round2(c.gross), brokerShare: round2(c.brokerShare), remisier: round2(c.remisier || 0), advisoryCost: round2(advisoryCost), acquisitionCost: round2(acquisitionCost), firmNet: round2(c.firmNet), earned: round2(c.firmNet - advisoryCost - acquisitionCost), mapped: c.mapped };
+    const advisoryCost = advOn && a && a !== q ? base * (S[a]?.slab || 0) : 0; const acqRate = num(rates[q]?.acqEquity); const acquisitionCost = c.book === 'MO' && q ? acquirerShareMo(acqRate, c.gross, c.brokerShare, R) : 0; // Bahubali: already taken out before firmNet
+    const acquirerShare = c.book === 'MO' ? acquisitionCost : c.remisier || 0;
+    return { period, book: c.book, clientCode: c.clientCode, clientName: c.clientName, advisorId: a, acquirerId: q, gross: round2(c.gross), brokerShare: round2(c.brokerShare), remisier: round2(c.remisier || 0), advisoryCost: round2(advisoryCost), acquisitionCost: round2(acquisitionCost), acquirerRate: c.book === 'MO' ? acqRate : null, acquirerShare: round2(acquirerShare), firmNet: round2(c.firmNet), earned: round2(c.firmNet - advisoryCost - acquisitionCost), mapped: c.mapped };
   });
   const pendingSales = await col('sales').count({ status: 'Pending' });
   const checks = [
@@ -133,11 +142,15 @@ export async function runCycle(period, part = 'Full month', user) {
   const doc = { period, part, status: 'Review', gross: r.gross, payout: round2(r.payout - sum(Object.values(firstPaid))), unmapped: r.unmapped, checks: r.checks, ruleVersion: r.ruleVersion, base: r.base, people: r.people, grossByBook: r.grossByBook, earned: r.earned, held: r.held, ranAt: now(), ranBy: user?.name || 'System' };
   cyc = cyc ? await cycles.update(cyc._id, doc) : await cycles.insert(doc);
   await col('incentive_lines').removeMany({ cycleId: cyc._id }); await col('payouts').removeMany({ cycleId: cyc._id });
-  const lines = []; const pays = [];
+  const lines = []; const pays = []; const R = (await getRules(period)).incentive;
   for (const p of r.people) {
     const L = (kind, base, rate, amount, note, merits) => lines.push({ cycleId: cyc._id, period, employeeCode: p.code, kind, base: round2(base), rate, amount: round2(amount), merits: merits || 0, note });
     if (p.advisory) L('Advisory slab', p.advisory, p.slab, p.advisoryPayout, `x = ${p.x} (advisory ${p.advisory} + acquisition ${p.acquisition}, over salary) gives slab ${(p.slab * 100).toFixed(0)}% on advisory brokerage`);
-    if (p.acquisition) L('Acquisition', p.acquisition, p.rate, p.acquisitionPayout, `Personal acquisition rate ${(p.rate * 100).toFixed(0)}% on brokerage from clients acquired`);
+    if (p.acquisition) {
+      const A = R.acquirerShare || {}; const old = A.method === 'gross'; const div = num(A.divisor) || 0.7; const bah = R.bahubali.inIncentive ? p.bahAcqShare : 0; const mo = round2(p.acquisitionPayout - bah); const pc = `${round2(p.rate * 100)}%`;
+      if (p.moAcqGross) L('Acquisition', old ? p.moAcqGross : p.acqDicShare, old ? p.rate : p.rate / div, mo, old ? `Personal acquisition rate ${pc} on gross brokerage from clients acquired` : `Motilal Oswal: ${pc} / ${div} x DIC share ${p.acqDicShare} (gross ${p.moAcqGross} less broker sharing ${p.acqBroker})`);
+      if (bah) L('Acquisition', bah, 1, bah, 'Bahubali: acquirer share as given in the brokerage file');
+    }
     if (p.brokerageMerits || p.saleMerits) L('Merit', p.advGross + p.acqGross, 0, 0, `Brokerage merits ${p.brokerageMerits} (${r.ruleVersion ? 'rule v' + r.ruleVersion : ''} ${DEFAULT_RULES.incentive.brokerageMeritPer1000} per Rs 1,000) + product merits ${p.saleMerits}; target ${p.meritTarget}, cut-off ${p.cutoff}`, p.merits);
     if (!p.admissible) L('Adjustment', p.held, 0, -p.held, `Merits ${p.merits} are below the cut-off ${p.cutoff}: incentive not admissible this cycle`);
     if (firstPaid[p.code]) L('Adjustment', firstPaid[p.code], 0, -firstPaid[p.code], 'Already paid in the first-15-days close');

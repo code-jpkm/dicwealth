@@ -85,6 +85,8 @@ export async function runDq() {
 }
 
 // Targets from rules: salary and role set each person's monthly targets. Manual overrides are kept.
+// The targets a role and a salary give, by the multipliers in Settings > Rules (kra).
+export const targetsFor = (k, salary) => ({ merits: round2((num(k?.meritTarget) * num(salary)) / 100), cutoff: round2((num(k?.incentiveCutoff) * num(salary)) / 100), brokerage: round2(num(k?.brokerageX) * num(salary)), newAum: round2(num(k?.newAumX) * num(salary)), sip: round2(num(k?.sipX) * num(salary)) });
 export async function setTargets(month = today().slice(0, 7)) {
   const rules = await getRules(); let n = 0;
   for (const e of await col('employees').find({ status: { $ne: 'Left' } })) {

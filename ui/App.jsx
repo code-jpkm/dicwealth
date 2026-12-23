@@ -37,6 +37,7 @@ export default function App() { const [at, setAt] = useState(null); const [me, s
   if (first === 'portal') body = <Portal />; else if (first === 'join') body = <Join code={at.parts[1] || ''} />; else if (first === 's') body = <Share token={at.parts[1]} />;
   else if (err) body = <div className="login"><div className="card"><h1>The server did not answer</h1><p>{err}</p><Btn kind="pri" onClick={() => window.location.reload()}>Try again</Btn></div></div>;
   else if (!me) body = <Spin />; else if (!me.user) body = <Login brand={me.brand} onDone={async () => { await reload(); if (first === 'login') go('/'); }} />;
+  else if (me.panel && !me.user.mustChange) { body = <Spin />; if (typeof window !== 'undefined' && !window.__toPanel) { window.__toPanel = true; window.location.replace('/'); } }
   else if (me.user.mustChange) body = <FirstPassword me={me} onDone={async () => { await reload(); go('/'); }} />;
   else { const ctx = { ...me, reload }; body = <Ctx.Provider value={ctx}><ActionHost>{first === 'print' ? <Print kind={at.parts[1]} id={at.parts[2]} query={at.query} /> : <Shell at={at} />}</ActionHost></Ctx.Provider>; }
   return <>{body}<TopBar /><Toasts /></>; }
