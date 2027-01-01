@@ -31,6 +31,7 @@ class Cursor {
   skip(n) { this.rows = this.rows.slice(n); return this; }
   limit(n) { if (n) this.rows = this.rows.slice(0, n); return this; }
   project(p) { const keys = Object.keys(p || {}).filter((k) => p[k]); if (keys.length) this.rows = this.rows.map((r) => Object.fromEntries([['_id', r._id], ...keys.filter((k) => k in r).map((k) => [k, r[k]])])); return this; }
+  async* [Symbol.asyncIterator]() { for (const r of await this.toArray()) yield r; }
   async toArray() { await lag(); if (this.big && FAIL[this.name] > 0) { FAIL[this.name]--; throw Object.assign(new Error(`Connection to ${this.name} interrupted due to server monitor timeout`), { name: 'PoolClearedOnNetworkError' }); } return this.rows.map(copy); }
 }
 class Collection {

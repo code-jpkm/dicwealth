@@ -127,10 +127,21 @@ const bumpVer = (name) => vers.set(name, (vers.get(name) || 0) + 1);
 function idIndex(name) { const rows = mem.get(name) || []; const v = vers.get(name) || 0; let e = idx.get(name); if (!e || e.v !== v || e.rows !== rows) { e = { v, rows, map: new Map(rows.map((r) => [r._id, r])) }; idx.set(name, e); } return e.map; }
 const netError = (e) => /Network|PoolCleared|ServerSelection|timed out|timeout|ECONNRESET|ETIMEDOUT|EPIPE|ENOTFOUND|EAI_AGAIN|socket|interrupted/i.test(`${e?.name || ''} ${e?.message || ''}`);
 const pause = (ms) => new Promise((r) => setTimeout(r, ms)); // kept referenced: a script waiting on a retry must not end early
+// The driver builds records in a way the JavaScript engine keeps as hash tables: a client takes 3 KB, and all the data together did
+// not leave enough room on a 512 MB server. The same record as a plain copy takes a third of that, and a word that comes back in many
+// records (a code, a date, a status) is kept once.
+function packer() {
+  const words = new Map(); const word = (s) => { if (s.length > 24) return s; const w = words.get(s); if (w !== undefined) return w; words.set(s, s); return s; };
+  return function pack(v) {
+    if (typeof v === 'string') return word(v); if (v === null || typeof v !== 'object') return v; if (Array.isArray(v)) return v.map(pack);
+    if (Object.getPrototypeOf(v) !== Object.prototype) return v; // a date or binary data stays what it is
+    const o = { ...v }; for (const k of Object.keys(o)) { const x = o[k]; const y = pack(x); if (y !== x) o[k] = y; } return o;
+  };
+}
 async function fetchAll(name) {
   let wait = Number(process.env.MONGO_RETRY_MS || 1500);
   for (let i = 0; ; i++) {
-    try { return (await mdb.collection(name).find({}, { batchSize: 1000 }).toArray()).map(dec); }
+    try { const pack = packer(); const rows = []; for await (const d of mdb.collection(name).find({}, { batchSize: 1000 })) rows.push(pack(dec(d))); return rows; }
     catch (e) { if (i >= 4 || !netError(e)) throw e; await pause(wait); wait = Math.min(20000, Math.round(wait * 2.2)); }
   }
 }
@@ -272,7 +283,9 @@ const fingerprint = (v) => crypto.createHmac('sha256', fkeys().mac).update(Strin
 function sealing(base, fields) {
   if (fkeys().off) return base;
   const inDoc = (d) => { let o = d; for (const f of fields) { if (!(f in d)) continue; const v = d[f]; if (o === d) o = { ...d }; if (typeof v === 'string' && v) { if (!v.startsWith(SEAL_TAG)) { o[f] = sealVal(v); o[`${f}_h`] = fingerprint(v); } } else o[`${f}_h`] = ''; } return o; };
-  const outDoc = (d) => { if (!d) return d; let o = d; for (const f of fields) { if (typeof d[f] === 'string' && d[f].startsWith(SEAL_TAG)) { if (o === d) o = { ...d }; o[f] = openVal(d[f]); } if (`${f}_h` in d) { if (o === d) o = { ...d }; delete o[`${f}_h`]; } } return o; };
+  // The fingerprint is left out while copying, never deleted from the copy: an object with a deleted key takes eight times the memory
+  // (33 MB instead of 4 for one read of every client), and a few such reads at once brought the server down.
+  const outDoc = (d) => { if (!d) return d; let o = d; for (const f of fields) { const h = `${f}_h`; if (h in o) { const { [h]: _h, ...rest } = o; o = rest; } if (typeof d[f] === 'string' && d[f].startsWith(SEAL_TAG)) { if (o === d) o = { ...d }; o[f] = openVal(d[f]); } } return o; };
   const NONE = { _id: { $in: [] } };
   const cond = (f, c) => { // a condition on an encrypted field becomes one on its fingerprint (records not yet encrypted still match plainly)
     if (typeof c === 'string') return c ? { $or: [{ [`${f}_h`]: fingerprint(c) }, { [f]: c }] } : null;

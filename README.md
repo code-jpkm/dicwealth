@@ -27,6 +27,12 @@ Achievement is always of the same month.
 office shares one address, so before this, 60 sign-ins in 15 minutes locked everyone out, right passwords included. Behind
 Render and Cloudflare the server now also sees each person's own address instead of the host's proxy. A restart clears the counts.
 
+**Memory (5.6.2).** The server keeps the data in memory and now fits a 512 MB host with room to spare: with 66,000 records about
+110 MB at rest and 125 MB while the daily jobs run (before: 150 and 230, and it stopped at its limit of 256). When changing code that
+reads many records, copy a record with `{ ...r }` and leave a key out with `const { key, ...rest } = r`; never `delete` a key from
+the copies, that takes eight times the memory. If the server goes down while an automatic job runs, the job gets one more try and is
+then left for its next day, and the admin is told. `SCHEDULER=off` in the host's settings stops all automatic jobs.
+
 One platform for a mutual fund distribution and broking business: clients across both brokers and mutual funds as one record, engagement, service desk, operations, incentives, HR, field tracking, the team's relationship centre, finance, goal planning, and a client app.
 
 Built with Next.js (plain JavaScript and JSX only, no TypeScript), Express and MongoDB. One Node process serves the app, the API and the scheduler.
