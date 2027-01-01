@@ -86,6 +86,10 @@ try {
   // ---- headers, throttling
   const hd = (await fetch(`${B}/api/auth/me`)).headers; ok('Security headers: no framing, no type guessing, https only, no server banner', /deny|sameorigin/i.test(hd.get('x-frame-options') || '') && hd.get('x-content-type-options') === 'nosniff' && /max-age=\d+/.test(hd.get('strict-transport-security') || '') && !hd.get('x-powered-by'));
   let codes = []; for (let i = 0; i < 10; i++) codes.push((await call('POST', '/api/auth/login', { email: 'advA@example.com', password: `wrong-${i}` }, 'brute')).status); ok('Guessing a password is slowed down after a few tries', codes.includes(429), codes.join(','));
+  { // behind the host's proxies, as on Render (person, Cloudflare, Render): right passwords always get in, and a forged address in front does not help
+    const from = async (list, password) => (await call('POST', '/api/auth/login', { email: 'advA@example.com', password }, undefined, { 'x-forwarded-for': `${list}, 172.70.80.9, 10.204.1.15` })).status; let no = 0;
+    for (let i = 0; i < 90; i++) if ((await from(i < 45 ? '117.99.5.5' : `49.36.${i}.7`, 'Str0ng-pass-2!')) !== 200) no++; ok('Ninety sign-ins in a row, half from one office and half from elsewhere, all get in', no === 0, no ? `${no} refused` : '');
+    codes = []; for (let i = 0; i < 10; i++) codes.push(await from(`1.2.3.${i}, 185.220.1.9`, `wrong-${i}`)); ok('A made-up address in front of the real one does not get round the limit', codes.includes(429), codes.join(',')); }
   let realMobile = ''; try { realMobile = JSON.parse(fs.readFileSync(path.join(SRC, 'clients.json'), 'utf8')).find((c) => c._id === cA._id)?.mobile || ''; } catch { realMobile = ''; }
   if (realMobile) { codes = []; for (let i = 0; i < 7; i++) codes.push((await call('POST', '/api/portal/otp', { id: realMobile }, 'otpb')).status); ok('Asking for one-time codes for one client again and again is slowed down', codes.includes(429), codes.join(',')); }
 

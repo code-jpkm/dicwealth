@@ -23,6 +23,10 @@ Achievement is always of the same month.
 
 **Spreadsheets.** Every list that can be edited opens as a sheet (`ui/Sheet.jsx`): type, paste from Excel, fill down, undo; it saves by itself.
 
+**Sign-in limits (5.6.1).** Only wrong passwords count: 8 for one login and 120 for one internet address in 15 minutes. An
+office shares one address, so before this, 60 sign-ins in 15 minutes locked everyone out, right passwords included. Behind
+Render and Cloudflare the server now also sees each person's own address instead of the host's proxy. A restart clears the counts.
+
 One platform for a mutual fund distribution and broking business: clients across both brokers and mutual funds as one record, engagement, service desk, operations, incentives, HR, field tracking, the team's relationship centre, finance, goal planning, and a client app.
 
 Built with Next.js (plain JavaScript and JSX only, no TypeScript), Express and MongoDB. One Node process serves the app, the API and the scheduler.

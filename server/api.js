@@ -3,7 +3,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { col, getSetting, setSetting, dbMode } from './db.js';
-import { auth, need, loadUser, checkPassword, hashPassword, signToken, setCookie, scopeFilter, audit, rate, limited, strikes, clearHits } from './auth.js';
+import { auth, need, loadUser, checkPassword, hashPassword, signToken, setCookie, scopeFilter, audit, rate, limited, signInBlock, signInWrong, signInRight, TOO_MANY_HERE } from './auth.js';
 import { ENT, TABS } from '../shared/schema.js';
 import { MODULES, NAV_GROUPS, ROLES, can, canModule } from '../shared/roles.js';
 import { getRules } from './engines/incentive.js';
@@ -46,13 +46,13 @@ async function admit(u, req, res, how) {
 }
 // The login ID is the email, or the employee ID for people without one; the employee ID also works for everyone else.
 async function userByLoginId(id) { if (!id) return null; const u = await col('users').findOne({ email: id }); if (u || id.includes('@')) return u; const e = await col('employees').findOne({ code: id }); return e ? col('users').findOne({ employeeId: e._id }) : null; }
-api.post('/auth/login', rate('login', 60, 15 * 60000), wrap(async (req, res) => {
-  const email = String(req.body.email || req.body.login || '').trim().toLowerCase(); const lk = `login:${req.ip}:${email}`; if (strikes(lk, 15 * 60000) >= 8) return res.status(429).json({ error: 'Too many wrong tries for this login. Wait 15 minutes, or ask the admin to reset the password.' }); const u = await userByLoginId(email);
-  if (!u || u.active === false || !checkPassword(String(req.body.password || ''), u.passHash)) { limited(lk, 8, 15 * 60000); await col('audit').insert({ at: now(), userId: '', userName: email, action: 'login failed', entity: 'users', refId: '', detail: req.ip || '' }); return res.status(401).json({ error: 'Login ID or password is not right' }); }
-  clearHits(lk); return admit(u, req, res, 'login');
+api.post('/auth/login', wrap(async (req, res) => {
+  const email = String(req.body.email || req.body.login || '').trim().toLowerCase(); const block = signInBlock('login', req.ip, email); if (block) return res.status(429).json({ error: block === 'login' ? 'Too many wrong tries for this login. Wait 15 minutes, or ask the admin to reset the password.' : TOO_MANY_HERE }); const u = await userByLoginId(email);
+  if (!u || u.active === false || !checkPassword(String(req.body.password || ''), u.passHash)) { signInWrong('login', req.ip, email); await col('audit').insert({ at: now(), userId: '', userName: email, action: 'login failed', entity: 'users', refId: '', detail: req.ip || '' }); return res.status(401).json({ error: 'Login ID or password is not right' }); }
+  signInRight('login', req.ip, email); return admit(u, req, res, 'login');
 }));
-api.post('/auth/passkey/challenge', rate('pk', 60, 15 * 60000), wrap(async (req, res) => res.json(await pkChallenge(req, 'get'))));
-api.post('/auth/passkey/login', rate('pk', 60, 15 * 60000), wrap(async (req, res) => { let pk; try { pk = await pkVerify(req, req.body || {}, 'user'); } catch (e) { await col('audit').insert({ at: now(), userId: '', userName: 'passkey', action: 'login failed', entity: 'users', refId: '', detail: String(e.message).slice(0, 80) }); return res.status(401).json({ error: e.message }); } const u = await col('users').get(pk.ownerId); if (!u || u.active === false) return res.status(401).json({ error: 'This account is not active' }); return admit(u, req, res, 'login with passkey'); }));
+api.post('/auth/passkey/challenge', rate('pk', 300, 15 * 60000), wrap(async (req, res) => res.json(await pkChallenge(req, 'get'))));
+api.post('/auth/passkey/login', rate('pk', 300, 15 * 60000), wrap(async (req, res) => { let pk; try { pk = await pkVerify(req, req.body || {}, 'user'); } catch (e) { await col('audit').insert({ at: now(), userId: '', userName: 'passkey', action: 'login failed', entity: 'users', refId: '', detail: String(e.message).slice(0, 80) }); return res.status(401).json({ error: e.message }); } const u = await col('users').get(pk.ownerId); if (!u || u.active === false) return res.status(401).json({ error: 'This account is not active' }); return admit(u, req, res, 'login with passkey'); }));
 api.post('/auth/logout', (req, res) => { setCookie(res, 'ws_token', ''); res.json({ ok: true }); });
 api.get('/auth/me', wrap(async (req, res) => {
   const user = await loadUser(req); const brand = await brandOf(); if (!user) return res.json({ user: null, brand });
@@ -65,8 +65,8 @@ api.get('/auth/me', wrap(async (req, res) => {
   const panel = user.role !== 'admin' && !user.mustChange && (await staffPanelOn()); if (panel) return res.json({ user, brand, panel: true }); // staff: their dashboard is a page of its own
   res.json({ user, brand, dir, unread, autoToday, duty, ent, tabs, modules: Object.fromEntries(Object.entries(MODULES).filter(([k]) => canModule(user, k))), navGroups: NAV_GROUPS, roles: ROLES, ai: aiMode(), store: dbMode(), today: today() });
 }));
-api.post('/auth/password', rate('setpw', 30, 15 * 60000), wrap(async (req, res) => {
-  const me = await loadUser(req); if (!me) return res.status(401).json({ error: 'Please sign in' }); const u = await col('users').get(me._id); const pw = String(req.body.password || '');
+api.post('/auth/password', wrap(async (req, res) => { // the limit is per person: on the first day a whole office does this at once
+  const me = await loadUser(req); if (!me) return res.status(401).json({ error: 'Please sign in' }); if (limited(`setpw:${me._id}`, 30, 15 * 60000)) return res.status(429).json({ error: 'Too many tries. Please wait a few minutes.' }); const u = await col('users').get(me._id); const pw = String(req.body.password || '');
   if (!u.mustChange && !checkPassword(String(req.body.current || ''), u.passHash)) return res.status(400).json({ error: 'Current password is not right' });
   const bad = passwordProblem(pw, [u.email, me.code, me.name]); if (bad) return res.status(400).json({ error: bad });
   if (checkPassword(pw, u.passHash)) return res.status(400).json({ error: 'Choose a new password, not the one you were given' });

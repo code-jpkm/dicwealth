@@ -86,10 +86,23 @@ export async function loadClient(req) {
   }
   return client;
 }
+// Who is calling. The host's own proxies (private addresses) and Cloudflare, which Render puts in front of every service, are
+// stepped over, so req.ip is the person's own address. Trusting "one proxy" took the host's proxy for the person: everybody
+// looked like one caller and shared one sign-in limit. Cloudflare's list is at https://www.cloudflare.com/ips (the range of its
+// Workers, 2a06:98c0::/29, is left out on purpose: anyone can send requests from there).
+export const PROXIES = ['loopback', 'linklocal', 'uniquelocal', '100.64.0.0/10', '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2c0f:f248::/32'];
 // Throttle by caller: too many tries from one address in a window get a polite refusal (kept in memory; one process).
+// A refused try is not counted, so the wait ends by itself even while people keep trying.
 const hits = new Map();
-export function limited(key, max, ms) { const t = Date.now(); const a = (hits.get(key) || []).filter((x) => x > t - ms); a.push(t); hits.set(key, a); if (hits.size > 20000) for (const [k, v] of hits) if (!v.some((x) => x > t - 36e5)) hits.delete(k); return a.length > max; }
+export function limited(key, max, ms) { const t = Date.now(); const a = (hits.get(key) || []).filter((x) => x > t - ms); const over = a.length >= max; if (!over) a.push(t); hits.set(key, a); if (hits.size > 20000) for (const [k, v] of hits) if (!v.some((x) => x > t - 36e5)) hits.delete(k); return over; }
 // counted without adding: used where only failures count (a wrong password), and cleared on success
 export const strikes = (key, ms) => (hits.get(key) || []).filter((x) => x > Date.now() - ms).length;
 export const clearHits = (key) => hits.delete(key);
+// Signing in with a password: only wrong passwords count, 8 for one login and 120 for one address in 15 minutes. An office has
+// one address for everybody, so counting every sign-in there locked out the whole team, right passwords included.
+const SIGN_IN = 15 * 60000;
+export const signInBlock = (kind, ip, id) => (strikes(`${kind}:${ip}:${id}`, SIGN_IN) >= 8 ? 'login' : strikes(`${kind}-from:${ip}`, SIGN_IN) >= 120 ? 'address' : '');
+export const signInWrong = (kind, ip, id) => { limited(`${kind}:${ip}:${id}`, 8, SIGN_IN); limited(`${kind}-from:${ip}`, 120, SIGN_IN); };
+export const signInRight = (kind, ip, id) => clearHits(`${kind}:${ip}:${id}`);
+export const TOO_MANY_HERE = 'Too many wrong passwords from this connection. Please wait 15 minutes, or use another network (for example mobile data).';
 export const rate = (name, max, ms) => (req, res, next) => (limited(`${name}:${req.ip}`, max, ms) ? res.status(429).json({ error: 'Too many tries from this connection. Please wait a few minutes.' }) : next());

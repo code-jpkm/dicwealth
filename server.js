@@ -2,7 +2,7 @@
 import './server/env.js';
 import express from 'express';
 import { initDb, dbMode, closeDb } from './server/db.js';
-import { ensureAdmin } from './server/auth.js';
+import { ensureAdmin, PROXIES } from './server/auth.js';
 import { ensureDefaults } from './server/setup.js';
 import { api } from './server/api.js';
 import { panelPages } from './server/panel.js';
@@ -23,7 +23,7 @@ for (let i = 1; ; i++) {
 }
 // A failure in background work (a scheduled job, a dropped connection) is written to the log; the server keeps running.
 process.on('unhandledRejection', (e) => { console.error(`Background error (the server keeps running): ${e?.message || e}`); });
-const server = express(); server.disable('x-powered-by'); server.set('trust proxy', 1);
+const server = express(); server.disable('x-powered-by'); server.set('trust proxy', PROXIES);
 server.use((req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.setHeader('Referrer-Policy', 'same-origin'); if (String(process.env.APP_URL || '').startsWith('https')) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains'); res.setHeader('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)'); next(); });
 server.use('/api', api);
 server.use(panelPages); // staff get their dashboard; the admin and the public pages pass through

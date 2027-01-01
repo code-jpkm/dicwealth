@@ -3,7 +3,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { col, getSetting } from './db.js';
-import { signToken, setCookie, loadClient, rate, limited, strikes, clearHits, checkPassword, hashPassword } from './auth.js';
+import { signToken, setCookie, loadClient, rate, limited, checkPassword, hashPassword, signInBlock, signInWrong, signInRight, TOO_MANY_HERE } from './auth.js';
 import { passwordProblem } from './engines/logins.js';
 import { getRules } from './engines/incentive.js';
 import { send, openTicket, setConsent, consentOf, notify, channelMode } from './engines/comms.js';
@@ -44,22 +44,22 @@ async function admitClient(c, req, res, token, extra = {}) {
   setCookie(res, 'ws_client', await signToken(token, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); return res.json({ ok: true, ...extra });
 }
 // Login ID and password, made by the firm (Clients > Client app logins, or the client's record) and sent to the client.
-portal.post('/login', rate('plogin', 60, 15 * 60000), wrap(async (req, res) => {
-  const id = String(req.body.id || '').trim().toUpperCase().replace(/\s+/g, ''); const lk = `plogin:${req.ip}:${id}`;
-  if (strikes(lk, 15 * 60000) >= 8) return res.status(429).json({ error: 'Too many wrong tries. Please wait 15 minutes, or ask your relationship manager for a new password.' });
+portal.post('/login', wrap(async (req, res) => {
+  const id = String(req.body.id || '').trim().toUpperCase().replace(/\s+/g, ''); const block = signInBlock('plogin', req.ip, id);
+  if (block) return res.status(429).json({ error: block === 'login' ? 'Too many wrong tries. Please wait 15 minutes, or ask your relationship manager for a new password.' : TOO_MANY_HERE });
   const l = id ? await col('client_logins').findOne({ loginId: id }) : null; const c = l && l.active !== false ? await col('clients').get(l.clientId) : null;
-  if (!c || !checkPassword(String(req.body.password || ''), l.passHash)) { limited(lk, 8, 15 * 60000); await col('audit').insert({ at: now(), userId: '', userName: `client ${id}`, action: 'client login failed', entity: 'client_logins', refId: l?._id || '', detail: req.ip || '' }); return res.status(401).json({ error: 'Login ID or password is not right' }); }
-  clearHits(lk); await col('client_logins').update(l._id, { lastLogin: now() });
+  if (!c || !checkPassword(String(req.body.password || ''), l.passHash)) { signInWrong('plogin', req.ip, id); await col('audit').insert({ at: now(), userId: '', userName: `client ${id}`, action: 'client login failed', entity: 'client_logins', refId: l?._id || '', detail: req.ip || '' }); return res.status(401).json({ error: 'Login ID or password is not right' }); }
+  signInRight('plogin', req.ip, id); await col('client_logins').update(l._id, { lastLogin: now() });
   return admitClient(c, req, res, { cid: c._id, lid: l.loginId, tv: Number(l.tokenVersion) || 0 }, { setPassword: !!l.mustChange });
 }));
-portal.post('/passkey/challenge', rate('pk', 60, 15 * 60000), wrap(async (req, res) => res.json(await pkChallenge(req, 'get'))));
-portal.post('/passkey/login', rate('pk', 60, 15 * 60000), wrap(async (req, res) => { let pk; try { pk = await pkVerify(req, req.body || {}, 'client'); } catch (e) { return res.status(401).json({ error: e.message }); } const c = await col('clients').get(pk.ownerId); if (!c) return res.status(401).json({ error: 'This account is not active' }); setCookie(res, 'ws_client', await signToken({ cid: c._id }, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); res.json({ ok: true }); }));
+portal.post('/passkey/challenge', rate('pk', 300, 15 * 60000), wrap(async (req, res) => res.json(await pkChallenge(req, 'get'))));
+portal.post('/passkey/login', rate('pk', 300, 15 * 60000), wrap(async (req, res) => { let pk; try { pk = await pkVerify(req, req.body || {}, 'client'); } catch (e) { return res.status(401).json({ error: e.message }); } const c = await col('clients').get(pk.ownerId); if (!c) return res.status(401).json({ error: 'This account is not active' }); setCookie(res, 'ws_client', await signToken({ cid: c._id }, 30), 30); await col('clients').update(c._id, { lastLogin: now() }); res.json({ ok: true }); }));
 portal.post('/logout', (req, res) => { setCookie(res, 'ws_client', ''); res.json({ ok: true }); });
 portal.post('/join', rate('lead', 30, 36e5), wrap(async (req, res) => { const b = req.body || {}; if (!normMobile(b.mobile)) return res.status(400).json({ error: 'Please give a 10-digit mobile number' }); const r = await captureLead({ name: b.name, mobile: b.mobile, email: b.email, interest: b.interest, source: b.ref === 'walkin' ? 'Walk-in' : b.ref ? 'Referral link' : 'Website', ref: b.ref === 'walkin' ? '' : b.ref, lang: b.lang }); res.json({ ok: true, again: !!r.duplicate }); }));
 
 // the one thing a client can do with the temporary password: choose their own
-portal.post('/password', rate('ppw', 30, 15 * 60000), wrap(async (req, res) => {
-  const c = await loadClient(req); const l = c?._login; if (!c) return res.status(401).json({ error: 'Please sign in' }); if (!l) return res.status(400).json({ error: 'You signed in with a one-time code: ask your relationship manager for a login ID first' });
+portal.post('/password', wrap(async (req, res) => {
+  const c = await loadClient(req); const l = c?._login; if (!c) return res.status(401).json({ error: 'Please sign in' }); if (limited(`ppw:${c._id}`, 30, 15 * 60000)) return res.status(429).json({ error: 'Too many tries. Please wait a few minutes.' }); if (!l) return res.status(400).json({ error: 'You signed in with a one-time code: ask your relationship manager for a login ID first' });
   if (!l.mustChange && !checkPassword(String(req.body.current || ''), l.passHash)) return res.status(400).json({ error: 'Current password is not right' });
   const pw = String(req.body.password || ''); const bad = passwordProblem(pw, [l.loginId, c.mobile, ...String(c.name || '').split(' ')]); if (bad) return res.status(400).json({ error: bad });
   if (checkPassword(pw, l.passHash)) return res.status(400).json({ error: 'Choose a new password, not the one you were given' });
